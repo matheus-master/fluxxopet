@@ -85,10 +85,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #8CC4F2;outline-offset:2p
 
 /* formulário (o mesmo da raiz /): 2 passos no card + janela do faturamento e do simulador */
 .fp-body>.fp-cta{margin-top:22px}
-#leadFormWrap[hidden],#fstep1[hidden],#fstep2[hidden]{display:none}
-#leadFormWrap,#fstep1,#fstep2{animation:fpIn .24s ease-out}
+#fstep1[hidden],#fstep2[hidden]{display:none}
+/* o formulário já carrega aberto: só o 2º passo entra com animação (o 1º, visível no carregamento, não) */
+#fstep2{animation:fpIn .24s ease-out}
 @keyframes fpIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#leadFormWrap,#fstep1,#fstep2{animation:none}}
+@media (prefers-reduced-motion:reduce){#fstep2{animation:none}}
 .fp-stepcount{margin:22px 0 12px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A5275}
 .fp-stepcount b{color:#0077D9}
 .fp-field{margin-bottom:12px}
@@ -232,14 +233,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
         <img src="/img/analise/lunna.webp" width="600" height="704" alt="Lunna, a mascote da Fluxxo Pet, sorrindo">
         <div class="bubble">Obrigada, empresário pet, por cuidar de mim! Agora a Fluxxo Pet vai cuidar de você.</div>
       </div>
-      <!-- Formulário (o mesmo da raiz /): começa fechado; o botão abre. Faturamento e simulador vêm na janela (#overlay). -->
+      <!-- Formulário (o mesmo da raiz /): já aberto no card, sem botão antes. Faturamento e simulador vêm na janela (#overlay). -->
       <div id="diagnostico" class="fp-card">
         <div style="height:4px;background:#0077D9"></div>
         <div class="fp-body">
           <h2 class="fp-h2" style="font-size:30px">Diagnóstico <span style="color:#0077D9">Gratuito</span></h2>
           <p class="fp-muted" style="font-size:15px;margin-top:6px">Leva menos de 30 segundos</p>
-          <button type="button" class="fp-cta" id="revealBtn">Quero meu diagnóstico &#8594;</button>
-          <div id="leadFormWrap" hidden>
+          <div id="leadFormWrap">
             <p class="fp-stepcount"><b id="stepNum">1</b> de 2</p>
             <form id="leadForm" novalidate>
               <div id="fstep1">
@@ -443,15 +443,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
   track('PageView', {}, {});
   etapa('visita');
 
-  // o card mostra só o botão; o formulário aparece no clique
-  function revealLeadForm() {
-    var wrap = $('leadFormWrap');
-    if (!wrap.hidden) return;
-    wrap.hidden = false;
-    $('revealBtn').style.display = 'none';
-    etapa('inicio');
-    ga('form_reveal', { form_id: 'hero_leadForm' });
-    if (window.innerWidth >= 900) $('nome').focus({ preventScroll: true });   // no celular o teclado subindo sozinho atrapalha
+  // o formulário já aparece aberto no card ("começou" = focou um campo). Os links para #diagnostico
+  // só põem o cursor no nome, no computador (no celular o teclado subindo sozinho atrapalha).
+  function focarForm() {
+    if (window.innerWidth >= 900) setTimeout(function () { $($('fstep1').hidden ? 'whatsapp' : 'nome').focus({ preventScroll: true }); }, 350);
   }
 
   function fmark(id, ok) { var c = $(id).closest('.fp-field'); if (c) c.classList.toggle('bad', !ok); return ok; }
@@ -552,7 +547,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     location.href = '/resultado';
   }
 
-  $('revealBtn').addEventListener('click', revealLeadForm);
   $('btnStep2').addEventListener('click', formStep2);
   $('btnStep1').addEventListener('click', formStep1);
   $('leadForm').addEventListener('submit', handleSubmit);
@@ -564,8 +558,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
   $('btnCalc').addEventListener('click', calcSimulator);
   $('overlay').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
-  // "Fazer análise grátis" (topo) e o CTA do fim levam ao card: já abre o formulário
-  document.querySelectorAll('a[href="#diagnostico"]').forEach(function (a) { a.addEventListener('click', revealLeadForm); });
+  // "Fazer análise grátis" (topo) e o CTA do fim levam ao card e põem o cursor no nome
+  document.querySelectorAll('a[href="#diagnostico"]').forEach(function (a) { a.addEventListener('click', focarForm); });
 })();
 </script>
 
