@@ -101,6 +101,12 @@
     .group button{border:none;background:none;padding:5px 10px;border-radius:6px;font-size:.78rem;color:var(--ink-3);cursor:pointer;white-space:nowrap}
     .group button.on{background:var(--accent-soft);color:var(--accent);font-weight:500}
     .group button:not(.on):hover{color:var(--ink)}
+    .pg-sel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+    .pg-sel>span{font-size:.8rem;color:var(--ink-2)}
+    .pg-sel button{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:8px;font:inherit;font-size:.84rem;color:var(--ink);cursor:pointer;white-space:nowrap}
+    .pg-sel button small{color:var(--ink-3);font-size:.74rem;margin-left:4px}
+    .pg-sel button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+    .pg-sel button.on small{color:var(--accent)}
     .plot{position:relative;height:340px}
     .plot.sm{height:240px}
     .main-chart{margin-bottom:10px;padding:22px 22px 16px}
@@ -1257,93 +1263,111 @@
       };
     },
 
-    // página atual (/): visitas → começou o formulário → nome e e-mail → WhatsApp e pet shop → lead.
-    // Contagem do próprio site (/api/funil-pagina), não do Meta.
-    // página atual (/). Dois níveis de detalhe:
-    //  • histórico (desde jun/2026), só tráfego dos anúncios do Meta: visualizações da página (Meta)
-    //    → rolaram 1/4 da página → WhatsApp e pet shop → lead (eventos do /tracker);
-    //  • medição nova (desde 27/10, /api/etapa): as 5 etapas, incluindo começar o formulário e nome/e-mail.
+    // aba Página: uma página de captação por vez (/ ou /analise; botões no topo, padrão = a que mais recebeu
+    // visitas no período). Dois níveis de detalhe:
+    //  • anúncios: visualizações da página (Meta) → rolaram 1/4 (só a /) → WhatsApp e pet shop → lead, pelos
+    //    eventos do /tracker. O Meta não separa as visualizações por página, então só entram os dias em que o
+    //    anúncio levou para esta página (diaPagina: ≥ 90% das visitas medidas pelo site; antes de 27/10, tudo na /);
+    //  • medição nova (desde 27/10, /api/etapa): etapas contadas pelo próprio site, desta página.
     pagina: function (x) {
       var d = state.data, k = d.since + '|' + d.until, fp = state.fp, nada = function () {};
       var vazio = function (icon, t, s) { return { html: '<div class="card empty-state"><span class="ms" aria-hidden="true">' + icon + '</span><b>' + t + '</b>' + (s ? '<span>' + s + '</span>' : '') + '</div>', draw: nada }; };
       if (!fp || fp.k !== k) { loadFp(d.since, d.until); return vazio('hourglass_empty', 'Carregando as etapas da página…'); }
       if (!fp.ok) return vazio('error', 'Não consegui carregar as etapas da página', esc(fp.error));
       var MED = fp.inicio || '2026-10-27';
+      var pg = paginaSel(fp), nomePg = PAG_NOME[pg];
       var pv = function (o, kk) { return o && o.visita ? (o[kk] || 0) / o.visita * 100 : null; };
 
-      // ── histórico: Meta (visualizações) + eventos do site de quem veio do anúncio ──
-      var H = somaHist(fp.histDias, 'meta'), HT = somaHist(fp.histDias), t = x.tot, pT = x.prev;
-      var cur = { lpv: t.lpv, rolou: H.rolou, dados: H.dados, lead: H.lead };
-      var prv = pT && fp.histPrev ? Object.assign({ lpv: pT.lpv }, somaHist(fp.histPrev, 'meta')) : null;
+      // ── anúncios: Meta (visualizações) + eventos do site, só nos dias em que o anúncio levou para esta página ──
+      var dp = diaPagina(fp, MED), meu = function (dia) { return dp(dia) === pg; };
+      var todos = d.daily || [], dias = todos.filter(function (r) { return meu(r.date); });
+      var parcial = dias.length < todos.length;
+      var H = somaHist(fp.histDias, 'meta', pg, meu), HT = somaHist(fp.histDias, null, pg, meu), pT = x.prev;
+      var cur = { lpv: dias.reduce(function (s, r) { return s + (+r.lpv || 0); }, 0), rolou: H.rolou, dados: H.dados, lead: H.lead };
+      // comparação só quando os dois períodos inteiros foram desta página
+      var prv = !parcial && pT && fp.histPrev && prevDaPagina(fp, d, pg, MED) ? Object.assign({ lpv: pT.lpv }, somaHist(fp.histPrev, 'meta', pg)) : null;
       var cmp = prv ? x.cmp : '';
       var hr = function (o, a, b) { return o && o[a] ? (o[b] || 0) / o[a] * 100 : null; };
       var conv = hr(cur, 'lpv', 'lead'), pconv = hr(prv, 'lpv', 'lead');
+      var diasTxt = parcial ? 'só os ' + dias.length + ' dias em que o anúncio levou para esta página' : '';
 
       var cards =
-        kpi({ hero: true, icon: 'web', label: 'Visitas pelo anúncio', value: int.format(t.lpv), info: 'Visualizações da página contadas pelo Meta (campanhas de cadastro): quem clicou no anúncio e a página abriu.', unit: 'visualizações da página (Meta)', badge: badgeHtml(t.lpv, prv && prv.lpv, false, cmp) }) +
-        kpi({ icon: 'person_add', label: 'Leads do anúncio', info: 'Quem veio do anúncio do Meta e terminou o cadastro (escolheu o faturamento).', value: int.format(H.lead), unit: 'leads salvos', badge: badgeHtml(H.lead, prv && prv.lead, false, cmp) }) +
-        kpi({ icon: 'conversion_path', label: 'Conversão da página', info: 'Leads do anúncio ÷ visitas pelo anúncio.', value: pctTxt(conv), unit: 'das visitas viraram lead', badge: ppHtml(conv, pconv, true, cmp) }) +
-        kpi({ icon: 'groups', label: 'Leads de outras origens', info: 'Cadastros na página de quem não veio de anúncio do Meta (link do bot, endereço digitado, orgânico).', value: int.format(HT.lead - H.lead), unit: 'fora dos anúncios', badge: '' });
+        kpi({ hero: true, icon: 'web', label: 'Visitas pelo anúncio', value: int.format(cur.lpv), info: 'Visualizações da página contadas pelo Meta (campanhas de cadastro). O Meta não separa por página: entram só os dias em que o anúncio levou para ' + nomePg + '.', unit: parcial ? diasTxt : 'visualizações da página (Meta)', badge: badgeHtml(cur.lpv, prv && prv.lpv, false, cmp) }) +
+        kpi({ icon: 'person_add', label: 'Leads do anúncio', info: 'Quem veio do anúncio do Meta e terminou o cadastro em ' + nomePg + ' (escolheu o faturamento).', value: int.format(H.lead), unit: 'leads salvos', badge: badgeHtml(H.lead, prv && prv.lead, false, cmp) }) +
+        kpi({ icon: 'conversion_path', label: 'Conversão da página', info: 'Leads do anúncio ÷ visitas pelo anúncio, nos mesmos dias.', value: pctTxt(conv), unit: 'das visitas viraram lead', badge: ppHtml(conv, pconv, true, cmp) }) +
+        kpi({ icon: 'groups', label: 'Leads de outras origens', info: 'Cadastros em ' + nomePg + ' de quem não veio de anúncio do Meta (link do bot, endereço digitado, orgânico).', value: int.format(HT.lead - H.lead), unit: 'fora dos anúncios', badge: '' });
 
       var HS = [
         { k: 'lpv', l: 'Visitas pelo anúncio', s: 'visualizações da página (Meta)', w: 100, bg: '#ECEDF0', fg: C.ink },
         { k: 'rolou', l: 'Rolaram a página', a: 'Rolaram pelo menos 1/4 da página', w: 80, bg: '#BCC0C7', fg: C.ink },
         { k: 'dados', l: 'Preencheram WhatsApp e pet shop', a: 'Passaram pelo formulário até o WhatsApp e pet shop', w: 60, bg: C.ink, fg: '#fff' },
         { k: 'lead', l: 'Viraram lead', a: 'Escolheram o faturamento', w: 42, bg: C.accent, fg: '#fff' },
-      ];
-      var hpior = pior(HS, cur);
-      var funilHist = funilHtml('Funil dos anúncios', cmp ? 'variações comparadas a ' + cmp.replace(/^vs /, '') : 'só quem veio de anúncio do Meta', HS, cur, prv, hpior, 'lpv');
+      ].filter(function (s) { return s.k !== 'rolou' || pg === 'atual'; });   // só a / mede rolagem
+      var hpior = cur.lpv ? pior(HS, cur) : null;
+      var funilHist = cur.lpv
+        ? funilHtml('Funil dos anúncios · ' + nomePg, cmp ? 'variações comparadas a ' + cmp.replace(/^vs /, '') : (diasTxt || 'só quem veio de anúncio do Meta'), HS, cur, prv, hpior, 'lpv')
+        : chartCard({ icon: 'filter_alt', label: 'Funil dos anúncios · ' + nomePg, legend: '', body: '<p class="cflow-note" style="margin:0">Neste período o anúncio não levou para ' + nomePg + ' em nenhum dia inteiro.</p>' });
 
-      // ── medição nova: as 5 etapas (só dias a partir de 27/10) ──
-      var e = fp.paginas.atual || {}, v = e.visita || 0;
-      var pn = fp.prev && d.prev && d.prev.since >= MED ? (fp.prev.atual || {}) : null;
-      var npior = v ? pior(PG, e) : null;
+      // ── medição nova: etapas contadas pelo site (só dias a partir de 27/10) ──
+      var ST = PG_ST[pg], e = fp.paginas[pg] || {}, v = e.visita || 0;
+      var pn = fp.prev && d.prev && d.prev.since >= MED ? (fp.prev[pg] || {}) : null;
+      var npior = v ? pior(ST, e) : null;
       var funilNovo = v
-        ? funilHtml('Funil completo · medição nova', (d.since < MED ? 'só a partir de ' + fmtShort(MED) + ' · ' : '') + 'todas as origens, visitantes únicos', PG, e, pn, npior, 'visita')
-        : chartCard({ icon: 'filter_alt', label: 'Funil completo · medição nova', legend: '', body: '<p class="cflow-note" style="margin:0">As etapas (incluindo quem começa o formulário e passa do nome e e-mail) são medidas desde ' + fmtShort(MED) + '. Escolha um período que inclua essa data.</p>' });
+        ? funilHtml('Funil completo · ' + nomePg, (d.since < MED ? 'só a partir de ' + fmtShort(MED) + ' · ' : '') + 'contagem do site, todas as origens, visitantes únicos', ST, e, pn, npior, 'visita')
+        : chartCard({ icon: 'filter_alt', label: 'Funil completo · ' + nomePg, legend: '', body: '<p class="cflow-note" style="margin:0">' + (d.until < MED ? 'As etapas contadas pelo site (incluindo quem começa o formulário) são medidas desde ' + fmtShort(MED) + '. Escolha um período que inclua essa data.' : 'Nenhuma visita registrada em ' + nomePg + ' neste período.') + '</p>' });
 
       // ── resumo ──
       var r100 = function (o, a, b) { var z = hr(o, a, b); return z == null ? 0 : Math.round(z); };
       var txt = cur.lpv
-        ? periodPhrase() + ', <b>' + int.format(cur.lpv) + ' visitas</b> chegaram pelos anúncios. De cada 100, <b>' + r100(cur, 'lpv', 'rolou') + ' rolaram a página</b>, ' +
-          r100(cur, 'lpv', 'dados') + ' preencheram WhatsApp e pet shop e <b>' + r100(cur, 'lpv', 'lead') + ' viraram lead</b>.'
-        : periodPhrase() + ', não houve visitas pelos anúncios.';
+        ? periodPhrase() + ', <b>' + int.format(cur.lpv) + ' visitas</b> chegaram pelos anúncios à <b>' + nomePg + '</b>' + (parcial ? ' (' + diasTxt + ')' : '') + '. De cada 100, ' +
+          (pg === 'atual' ? '<b>' + r100(cur, 'lpv', 'rolou') + ' rolaram a página</b>, ' : '') + r100(cur, 'lpv', 'dados') + ' preencheram WhatsApp e pet shop e <b>' + r100(cur, 'lpv', 'lead') + ' viraram lead</b>.'
+        : periodPhrase() + ', o anúncio não levou para a <b>' + nomePg + '</b> em nenhum dia inteiro.';
       if (hpior && hpior.t < 100) txt += ' Onde mais se perde gente: entre “' + HS[hpior.i - 1].l.toLowerCase() + '” e “' + HS[hpior.i].l.toLowerCase() + '”, <b class="t-bad">' + Math.round(100 - hpior.t) + '% param ali</b>.';
       var mv = prv ? moveTxt(conv, pconv, 'subiu {n}%', 'caiu {n}%', true, 'ficou estável') : null;
       if (mv) txt += ' A conversão da página ' + mv + ' em relação ao período anterior.';
-      if (v) txt += ' Na medição nova (desde ' + fmtShort(MED) + '), de cada 100 visitas <b>' + Math.round(pv(e, 'inicio')) + ' começam o formulário</b> e ' + Math.round(pv(e, 'etapa1')) + ' passam do nome e e-mail.';
+      if (v) txt += ' Na contagem do próprio site' + (d.since < MED ? ' (desde ' + fmtShort(MED) + ')' : '') + ', de cada 100 visitas <b>' + Math.round(pv(e, 'inicio')) + ' começam o formulário</b>' +
+        (pg === 'analise' ? ', ' + Math.round(pv(e, 'etapa1')) + ' passam do nome e e-mail' : '') + ' e ' + Math.round(pv(e, 'lead')) + ' viram lead.';
+      var outra = PAGS_TAB.filter(function (p) { return p !== pg; }).map(function (p) { return { p: p, n: todos.filter(function (r) { return dp(r.date) === p; }).length }; }).filter(function (o) { return o.n; });
+      outra.forEach(function (o) { txt += ' Em ' + o.n + (o.n === 1 ? ' dia' : ' dias') + ' deste período o anúncio levou para a <b>' + PAG_NOME[o.p] + '</b>: troque a página acima para ver.'; });
 
-      // ── gráfico: visitas pelo anúncio (barras) × leads do anúncio (linha) ──
-      var hb = {};
-      (fp.histDias || []).forEach(function (r) { if (r.o === 'meta' && r.etapa === 'lead') { var kk = bucketKey(r.d, x.g); hb[kk] = (hb[kk] || 0) + r.n; } });
-      var chart = '<section class="card main-chart"><div class="chart-head"><span class="label"><span class="ms">monitoring</span>Visitas e leads do anúncio por ' + x.gname + '</span>' +
+      var sel = '<div class="pg-sel" role="group" aria-label="Página"><span>Página:</span>' + PAGS_TAB.map(function (p) {
+        var n = (fp.paginas[p] || {}).visita || 0;
+        return '<button type="button" class="' + (p === pg ? 'on' : '') + '" data-pg="' + p + '" aria-pressed="' + (p === pg) + '">' + PAG_NOME[p] + (n ? ' <small>' + int.format(n) + ' visitas</small>' : '') + '</button>';
+      }).join('') + '</div>';
+
+      // ── gráfico: visitas pelo anúncio (barras) × leads do anúncio (linha), só os dias desta página ──
+      var hb = {}, vb = {};
+      (fp.histDias || []).forEach(function (r) { if (r.o === 'meta' && r.etapa === 'lead' && (r.p || 'atual') === pg && meu(r.d)) { var kk = bucketKey(r.d, x.g); hb[kk] = (hb[kk] || 0) + r.n; } });
+      dias.forEach(function (r) { var kk = bucketKey(r.date, x.g); vb[kk] = (vb[kk] || 0) + (+r.lpv || 0); });
+      var chart = '<section class="card main-chart"><div class="chart-head"><span class="label"><span class="ms">monitoring</span>Visitas e leads do anúncio por ' + x.gname + ' · ' + nomePg + '</span>' +
         '<div class="legend"><span><i class="dot"></i>Visitas</span><span><i class="ring"></i>Leads</span><div class="group">' +
         GROUPS.map(function (g) { return '<button class="' + (g.k === x.g ? 'on' : '') + '" data-g="' + g.k + '">' + g.l + '</button>'; }).join('') +
-        '</div></div></div><div class="plot"><canvas id="c-pag"></canvas><div class="tip" id="tip-c-pag"></div></div></section>';
+        '</div></div></div><div class="plot"><canvas id="c-pag"></canvas><div class="tip" id="tip-c-pag"></div></div>' +
+        (parcial ? '<p class="cflow-note">Dias em que o anúncio levou para outra página ficam zerados.</p>' : '') + '</section>';
 
-      // ── mês a mês desde junho ──
+      // ── mês a mês desde junho (todas as páginas do anúncio) ──
       var mesCard = mesAMes(fp, MED);
 
       // ── origem (medição nova) ──
-      var org = (fp.origens && fp.origens.atual) || {};
+      var org = (fp.origens && fp.origens[pg]) || {};
       var p1 = function (z) { return z == null ? '—' : dec1.format(z) + '%'; };
       var ORG = [['meta', 'Anúncios do Meta'], ['google', 'Google'], ['outros', 'Outros']];
       var orgRows = ORG.filter(function (o) { return org[o[0]] && org[o[0]].visita; }).map(function (o) {
         var z = org[o[0]];
         return '<tr><td>' + o[1] + '</td><td><b style="font-weight:600">' + int.format(z.visita) + '</b> <span class="muted fp-pv">' + pctOf(z.visita, v) + '</span></td><td class="pg-hide">' + p1(pv(z, 'inicio')) + '</td><td>' + int.format(z.lead || 0) + '</td><td><b style="font-weight:600">' + p1(pv(z, 'lead')) + '</b></td></tr>';
       }).join('');
-      var orgCard = orgRows ? chartCard({ icon: 'travel_explore', label: 'De onde vêm as visitas · medição nova', legend: '<span>origem pela sessão do visitante</span>',
+      var orgCard = orgRows ? chartCard({ icon: 'travel_explore', label: 'De onde vêm as visitas · ' + nomePg, legend: '<span>origem pela sessão do visitante</span>',
         body: '<div class="table-scroll"><table class="com-table fp-table"><thead><tr><th>Origem</th><th>Visitas</th><th class="pg-hide">Começaram</th><th>Leads</th><th>Conversão</th></tr></thead><tbody>' + orgRows + '</tbody></table></div>' +
           '<p class="cflow-note">Meta = chegou por anúncio do Facebook/Instagram (fbclid ou utm). Outros = quem veio pelo link do bot, digitou o endereço ou chegou sem identificação.</p>' }) : '';
 
       return {
-        html: summaryHtml(txt, prv ? x : { d: {} }) + '<section class="kpis">' + cards + '</section>' + funilHist +
-          '<div style="margin-bottom:10px">' + funilNovo + '</div>' + (v ? '<div style="margin-bottom:10px">' + depoisCard(fp) + '</div>' : '') + chart + '<div style="margin-bottom:10px">' + mesCard + '</div>' + orgCard,
+        html: sel + summaryHtml(txt, prv ? x : { d: {} }) + '<section class="kpis">' + cards + '</section>' + funilHist +
+          '<div style="margin-bottom:10px">' + funilNovo + '</div>' + (v ? '<div style="margin-bottom:10px">' + depoisCard(fp, pg) + '</div>' : '') + chart + '<div style="margin-bottom:10px">' + mesCard + '</div>' + orgCard,
         draw: function () {
           drawChart('c-pag', x.buckets, {
-            bars: x.buckets.map(function (b) { return b.lpv; }), barColor: C.bar, hoverColor: C.ink, thick: 12,
+            bars: x.buckets.map(function (b) { return vb[b.key] || 0; }), barColor: C.bar, hoverColor: C.ink, thick: 12,
             line: x.buckets.map(function (b) { return hb[b.key] || 0; }), lineColor: C.accent, spanGaps: true,
-            tip: function (b) { var l = hb[b.key] || 0; return [['Visitas pelo anúncio', int.format(b.lpv)], ['Leads do anúncio', int.format(l)], ['Conversão', pctTxt(rate(l, b.lpv))]]; },
+            tip: function (b) { var l = hb[b.key] || 0, vv = vb[b.key] || 0; return [['Visitas pelo anúncio', int.format(vv)], ['Leads do anúncio', int.format(l)], ['Conversão', pctTxt(rate(l, vv))]]; },
           });
         },
       };
@@ -1780,21 +1804,58 @@
     finally { fpLoading = null; }
     if (state.view === 'funil' || state.view === 'pagina') render();
   }
-  // etapas na ordem; "so" = só existe naquela página (a atual tem 2 passos, a nova tem qualificação)
+  // etapas na ordem; "so" = páginas onde a etapa existe. "Passaram do nome e e-mail" fica fora da /: lá só o
+  // formulário do topo tem 2 passos (o de baixo é de um passo só), então ela não é passagem obrigatória
+  // e a taxa da etapa seguinte passava de 100%. A /analise usa o formulário do topo da / (2 passos).
   var FP_ETAPAS = [
     { k: 'visita', l: 'Visitaram a página' },
     { k: 'inicio', l: 'Começaram o formulário' },
-    { k: 'etapa1', l: 'Passaram do nome e e-mail', so: 'atual' },
-    { k: 'dados', l: 'Preencheram WhatsApp e pet shop', so: 'atual' },
+    { k: 'etapa1', l: 'Passaram do nome e e-mail', so: ['analise'] },
+    { k: 'dados', l: 'Preencheram WhatsApp e pet shop', so: ['atual', 'analise'] },
     { k: 'lead', l: 'Viraram lead', d: 'lead salvo no CRM' },
-    { k: 'qualif_dif', l: 'Responderam a dificuldade', so: 'novo' },
-    { k: 'qualif_urg', l: 'Responderam a urgência', so: 'novo' },
-    { k: 'qualif_fim', l: 'Concluíram a qualificação', so: 'novo' },
+    { k: 'qualif_dif', l: 'Responderam a dificuldade', so: ['novo'] },
+    { k: 'qualif_urg', l: 'Responderam a urgência', so: ['novo'] },
+    { k: 'qualif_fim', l: 'Concluíram a qualificação', so: ['novo'] },
   ];
-  // soma o histórico por etapa; origem 'meta' ou todas
-  function somaHist(rows, o) {
+  // páginas de captação da aba Página (chave de funil_etapas → nome)
+  var PAGS_TAB = ['atual', 'analise'];
+  var PAG_NOME = { atual: '/', analise: '/analise', novo: '/novo' };
+  // página escolhida nos botões; sem escolha, a que mais recebeu visitas (contagem do site) no período
+  function paginaSel(fp) {
+    if (PAGS_TAB.indexOf(state.pg) !== -1) return state.pg;
+    var best = 'atual', n = 0;
+    PAGS_TAB.forEach(function (p) { var v = (fp.paginas[p] || {}).visita || 0; if (v > n) { n = v; best = p; } });
+    return best;
+  }
+  // para onde o anúncio levou em cada dia: antes da medição nova, tudo na /; depois, a página com ≥ 90% das
+  // visitas contadas pelo site naquele dia (dia dividido entre páginas, ou sem visita, = null)
+  function diaPagina(fp, MED) {
+    var m = {};
+    (fp.dias || []).forEach(function (r) { if (r.etapa === 'visita') { var z = m[r.d] = m[r.d] || {}; z[r.pagina] = (z[r.pagina] || 0) + r.n; } });
+    return function (dia) {
+      if (dia < MED) return 'atual';
+      var z = m[dia], tot = 0, p;
+      if (!z) return null;
+      for (p in z) tot += z[p];
+      for (p in z) if (z[p] >= tot * 0.9) return p;
+      return null;
+    };
+  }
+  // o período anterior inteiro foi desta página? (para comparar com as visualizações do Meta)
+  function prevDaPagina(fp, d, pg, MED) {
+    if (!d.prev) return false;
+    if (d.prev.until < MED) return pg === 'atual';
+    if (d.prev.since < MED && pg !== 'atual') return false;
+    var z = fp.prev || {}, tot = 0;
+    Object.keys(z).forEach(function (p) { tot += (z[p] && z[p].visita) || 0; });
+    return tot ? ((z[pg] && z[pg].visita) || 0) >= tot * 0.9 : pg === 'atual';
+  }
+  // soma o histórico por etapa; origem 'meta' ou todas; página (sem p = linha antiga, da /); filtro de dia
+  function somaHist(rows, o, p, fd) {
     var s = { rolou: 0, dados: 0, lead: 0 };
-    (rows || []).forEach(function (r) { if (!o || r.o === o) s[r.etapa] = (s[r.etapa] || 0) + r.n; });
+    (rows || []).forEach(function (r) {
+      if ((!o || r.o === o) && (!p || (r.p || 'atual') === p) && (!fd || !r.d || fd(r.d))) s[r.etapa] = (s[r.etapa] || 0) + r.n;
+    });
     return s;
   }
   // etapa com a menor passagem (onde mais se perde gente)
@@ -1813,9 +1874,10 @@
         var bar = '<div class="fstage"><div class="fbar fs-' + i + '" style="width:' + s.w + '%;background:' + s.bg + ';color:' + s.fg + '"><span class="fl">' + s.l +
           '<small>' + (i ? pctOf(n, o[base]) + ' das visitas' : (s.s || 'visitantes únicos')) + '</small></span><b>' + int.format(n) + '</b></div></div>';
         if (i === ST.length - 1) return bar;
-        var t = pass(o, i + 1);
-        return bar + '<div class="frate"><span class="ms" aria-hidden="true">south</span>' + ST[i + 1].a + ' <b' + (pr && pr.i === i + 1 ? ' class="t-bad"' : '') + '>' + pctTxt(t) + '</b>' +
-          '<span class="plain">' + (t != null ? '≈ ' + Math.round(t) + ' de cada 100' : '') + '</span>' + ppHtml(t, pass(p, i + 1), false) + '</div>';
+        // passagem acima de 100% = a etapa seguinte não depende desta (contagens de caminhos diferentes)
+        var t = pass(o, i + 1), tp = pass(p, i + 1), ok = t != null && t <= 100.5;
+        return bar + '<div class="frate"><span class="ms" aria-hidden="true">south</span>' + ST[i + 1].a + ' <b' + (pr && pr.i === i + 1 ? ' class="t-bad"' : '') + '>' + pctTxt(ok ? t : null) + '</b>' +
+          '<span class="plain">' + (ok ? '≈ ' + Math.round(t) + ' de cada 100' : t != null ? 'etapas não comparáveis' : '') + '</span>' + ppHtml(ok ? t : null, tp != null && tp <= 100.5 ? tp : null, false) + '</div>';
       }).join('') + '</div></section>';
   }
   // tabela mês a mês desde jun/2026: visitas do Meta + histórico do site + medição nova quando houver
@@ -1839,7 +1901,8 @@
     var lpv = {};
     if (mh && mh.ok) mh.daily.forEach(function (dd) { var m = dd.date.slice(0, 7); lpv[m] = (lpv[m] || 0) + dd.lpv; });
     var hm = {};
-    (fp.histMes || []).forEach(function (r) { var z = hm[r.m] = hm[r.m] || { meta: {}, todos: {} }; z.todos[r.etapa] = (z.todos[r.etapa] || 0) + r.n; if (r.o === 'meta') z.meta[r.etapa] = r.n; });
+    // soma as páginas do anúncio (/ e /analise): as visitas do Meta também são de todas elas
+    (fp.histMes || []).forEach(function (r) { var z = hm[r.m] = hm[r.m] || { meta: {}, todos: {} }; z.todos[r.etapa] = (z.todos[r.etapa] || 0) + r.n; if (r.o === 'meta') z.meta[r.etapa] = (z.meta[r.etapa] || 0) + r.n; });
     var meses = [], m = '2026-06';
     while (m <= today().slice(0, 7)) { meses.push(m); m = nextYm(m); }
     var p1 = function (z) { return z == null ? '—' : dec1.format(z) + '%'; };
@@ -1850,51 +1913,60 @@
         '<td><b style="font-weight:600">' + int.format(z.meta.lead || 0) + '</b></td><td>' + p1(L ? (z.meta.lead || 0) / L * 100 : null) + '</td>' +
         '<td class="pg-hide">' + int.format(z.todos.lead || 0) + '</td></tr>';
     }).join('');
-    return chartCard({ icon: 'calendar_month', label: 'Mês a mês desde junho', legend: '<span>tráfego dos anúncios do Meta</span>',
+    return chartCard({ icon: 'calendar_month', label: 'Mês a mês desde junho', legend: '<span>tráfego dos anúncios do Meta · / e /analise somadas</span>',
       body: '<div class="table-scroll"><table class="com-table fp-table"><thead><tr><th>Mês</th><th>Visitas pelo anúncio</th><th class="pg-hide">Rolaram a página</th><th class="pg-hide">WhatsApp e pet shop</th><th>Leads</th><th>Conversão</th><th class="pg-hide">Leads de todas as origens</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        '<p class="cflow-note">Visitas = visualizações da página contadas pelo Meta. As outras colunas são do próprio site, só de quem veio do anúncio (mesmo visitante conta uma vez por mês). ' +
+        '<p class="cflow-note">Visitas = visualizações da página contadas pelo Meta. As outras colunas são do próprio site, só de quem veio do anúncio (mesmo visitante conta uma vez por mês), somando a / e a /analise (o anúncio leva para a /analise desde 10/11/26). Só a / mede a rolagem. ' +
         '“Começaram o formulário” e “passaram do nome e e-mail” só existem a partir de ' + fmtShort(MED) + ' — estão no funil completo acima.</p>' });
   }
 
-  var PG = [
-    { k: 'visita', l: 'Visitaram a página', t: 'Visitas', w: 100, bg: '#ECEDF0', fg: C.ink },
-    { k: 'inicio', l: 'Começaram o formulário', t: 'Começaram', a: 'Começaram o formulário', w: 84, bg: '#D5D8DD', fg: C.ink },
-    { k: 'etapa1', l: 'Passaram do nome e e-mail', t: 'Nome e e-mail', a: 'Passaram do nome e e-mail', w: 68, bg: '#BCC0C7', fg: C.ink },
-    { k: 'dados', l: 'Preencheram WhatsApp e pet shop', t: 'WhatsApp e pet shop', a: 'Preencheram WhatsApp e pet shop', w: 54, bg: C.ink, fg: '#fff' },
-    { k: 'lead', l: 'Viraram lead', t: 'Leads', a: 'Escolheram o faturamento', w: 42, bg: C.accent, fg: '#fff' },
-  ];
-  // depois do cadastro: os dois caminhos até o WhatsApp (formulário do topo → simulador; de baixo → obrigado).
-  // Só dias desde WA_DESDE (início da medição), para leads antigos não puxarem as taxas para baixo.
-  function depoisCard(fp) {
+  // funil contado pelo site, por página (a / não tem "nome e e-mail": ver FP_ETAPAS)
+  var PG_ETAPA = {
+    visita: { k: 'visita', l: 'Visitaram a página', bg: '#ECEDF0', fg: C.ink },
+    inicio: { k: 'inicio', l: 'Começaram o formulário', a: 'Começaram o formulário', bg: '#D5D8DD', fg: C.ink },
+    etapa1: { k: 'etapa1', l: 'Passaram do nome e e-mail', a: 'Passaram do nome e e-mail', bg: '#BCC0C7', fg: C.ink },
+    dados: { k: 'dados', l: 'Preencheram WhatsApp e pet shop', a: 'Preencheram WhatsApp e pet shop', bg: C.ink, fg: '#fff' },
+    lead: { k: 'lead', l: 'Viraram lead', a: 'Escolheram o faturamento', bg: C.accent, fg: '#fff' },
+  };
+  var PG_ST = {};
+  [['atual', ['visita', 'inicio', 'dados', 'lead']], ['analise', ['visita', 'inicio', 'etapa1', 'dados', 'lead']]].forEach(function (z) {
+    var ks = z[1];
+    PG_ST[z[0]] = ks.map(function (k, i) { return Object.assign({ w: Math.round(100 - i * 58 / (ks.length - 1)) }, PG_ETAPA[k]); });
+  });
+  // depois do cadastro: caminhos até o WhatsApp. Na /: formulário do topo → simulador, de baixo → obrigado;
+  // na /analise: um formulário só → simulador. Só dias desde WA_DESDE (início da medição).
+  function depoisCard(fp, pg) {
     var d = state.data, de = d.since > WA_DESDE ? d.since : WA_DESDE, e = {};
     if (d.until < WA_DESDE) return '';
-    (fp.dias || []).forEach(function (r) { if (r.pagina === 'atual' && r.d >= de) e[r.etapa] = (e[r.etapa] || 0) + r.n; });
+    (fp.dias || []).forEach(function (r) { if (r.pagina === pg && r.d >= de) e[r.etapa] = (e[r.etapa] || 0) + r.n; });
     e.wa = (e.wa_obrigado || 0) + (e.wa_resultado || 0);
-    var head = { icon: 'chat', label: 'Depois do cadastro · caminho até o WhatsApp', legend: '<span>visitantes únicos · desde ' + fmtShort(de) + '</span>' };
+    var head = { icon: 'chat', label: 'Depois do cadastro · caminho até o WhatsApp · ' + PAG_NOME[pg], legend: '<span>visitantes únicos · desde ' + fmtShort(de) + '</span>' };
     if (!e.lead) return chartCard(Object.assign(head, { body: '<p class="cflow-note" style="margin:0">Nenhum lead na página desde ' + fmtShort(de) + '. Os cliques no WhatsApp são medidos desde ' + fmtShort(WA_DESDE) + '.</p>' }));
-    var sub = function (n, b, de) { return '<td><b style="font-weight:600">' + int.format(n || 0) + '</b>' + (b != null ? '<br><small class="muted">' + pctOf(n || 0, b) + ' ' + de + '</small>' : '') + '</td>'; };
+    var sub = function (n, b, de) { return '<td><b style="font-weight:600">' + int.format(n || 0) + '</b>' + (b != null ? '<br><small class="muted">' + (b && n > b ? '—' : pctOf(n || 0, b) + ' ' + de) + '</small>' : '') + '</td>'; };
     var row = function (l, n, b, de, ind) { return '<tr><td' + (ind ? ' style="padding-left:26px"' : '') + '>' + l + '</td>' + sub(n, b, de) + '</tr>'; };
+    var doisForms = pg === 'atual' || e.obrigado;
     var rows =
       row('<b>Viraram lead</b>', e.lead) +
-      row('Formulário do topo: viram o simulador', e.simulador, e.lead, 'dos leads') +
+      row(doisForms ? 'Formulário do topo: viram o simulador' : 'Viram o simulador', e.simulador, e.lead, 'dos leads') +
       row('Fizeram a simulação', e.resultado, e.simulador, 'de quem viu o simulador', true) +
       row('Clicaram no WhatsApp', e.wa_resultado, e.resultado, 'de quem simulou', true) +
-      row('Formulário de baixo: chegaram no obrigado', e.obrigado, e.lead, 'dos leads') +
-      row('Clicaram no WhatsApp', e.wa_obrigado, e.obrigado, 'de quem chegou', true) +
+      (doisForms ? row('Formulário de baixo: chegaram no obrigado', e.obrigado, e.lead, 'dos leads') +
+        row('Clicaram no WhatsApp', e.wa_obrigado, e.obrigado, 'de quem chegou', true) : '') +
       row('<b>Clicaram no WhatsApp (total)</b>', e.wa, e.lead, 'dos leads') +
-      row('<b>Deixaram o e-mail no bot</b>', e.bot, e.wa, 'de quem clicou');
+      row('Chegaram ao bot <span class="muted">(aproximado)</span>', e.bot, e.lead, 'dos leads');
     return chartCard(Object.assign(head, {
       body: '<div class="table-scroll"><table class="com-table fp-table"><thead><tr><th>Etapa</th><th>Visitantes</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        '<p class="cflow-note">Cliques medidos desde ' + fmtShort(WA_DESDE) + '; leads de antes disso não têm essas etapas. “Deixaram o e-mail no bot” liga o e-mail do cadastro ao aviso do BotConversa — quem clicou mas não mandou a mensagem, ou não deixou o e-mail, não entra.</p>' }));
+        '<p class="cflow-note">Cliques medidos desde ' + fmtShort(WA_DESDE) + '; leads de antes disso não têm essas etapas. “Chegaram ao bot” = o e-mail do cadastro apareceu depois no aviso do BotConversa. ' +
+        'É aproximado: o bot também recebe o contato por outros caminhos (link direto, automação), então pode passar do número de cliques medidos.</p>' }));
   }
   var WA_DESDE = '2026-10-28';
-  var FP_PAG = { atual: 'Página atual (/)', novo: 'Layout novo (/novo)' };
+  var FP_PAG = { atual: 'Página atual (/)', analise: 'Página /analise', novo: 'Layout novo (/novo)' };
   function etapasCard() {
     var d = state.data, k = d.since + '|' + d.until, fp = state.fp;
     var head = { icon: 'checklist', label: 'Etapas do cadastro na página', legend: '<span>visitantes únicos</span>' };
     if (!fp || fp.k !== k) { loadFp(d.since, d.until); return chartCard(Object.assign(head, { body: '<p class="cflow-note">Carregando…</p>' })); }
     if (!fp.ok) return chartCard(Object.assign(head, { body: '<p class="cflow-note">Não consegui carregar as etapas (' + esc(fp.error) + ').</p>' }));
-    var pags = ['atual', 'novo'].filter(function (p) { return fp.paginas[p] && fp.paginas[p].visita; });
+    var pags = ['atual', 'analise', 'novo'].filter(function (p) { return fp.paginas[p] && fp.paginas[p].visita; });
+    var tem = function (s, p) { return !s.so || s.so.indexOf(p) !== -1; };
     var desde = fp.inicio ? ' A medição começou em ' + fmtShort(fp.inicio) + '.' : '';
     if (!pags.length) return chartCard(Object.assign(head, { body: '<p class="cflow-note">Nenhuma visita registrada neste período.' + desde + '</p>' }));
 
@@ -1902,7 +1974,7 @@
     var frases = pags.map(function (p) {
       var e = fp.paginas[p], vis = e.visita, prev = null, pior = null;
       FP_ETAPAS.forEach(function (s) {
-        if (s.so && s.so !== p) return;
+        if (!tem(s, p)) return;
         var n = e[s.k] || 0;
         if (prev && prev.n) { var perda = 100 - n / prev.n * 100; if (!pior || perda > pior.perda) pior = { perda: perda, de: prev.l, para: s.l }; }
         prev = { n: n, l: s.l };
@@ -1911,14 +1983,14 @@
         (pior && pior.perda > 0 ? ' A maior perda é entre “' + pior.de.toLowerCase() + '” e “' + pior.para.toLowerCase() + '”: <b class="t-bad">' + Math.round(pior.perda) + '% param ali</b>.' : '');
     });
 
-    var rows = FP_ETAPAS.filter(function (s) { return !s.so || pags.indexOf(s.so) !== -1; }).map(function (s) {
+    var rows = FP_ETAPAS.filter(function (s) { return pags.some(function (p) { return tem(s, p); }); }).map(function (s) {
       return '<tr><td>' + s.l + (s.d ? ' <span class="muted">(' + s.d + ')</span>' : '') + '</td>' + pags.map(function (p) {
-        if (s.so && s.so !== p) return '<td class="muted">—</td>';
+        if (!tem(s, p)) return '<td class="muted">—</td>';
         var e = fp.paginas[p], n = e[s.k] || 0;
         // etapa anterior que existe nesta página, para a taxa de passagem
         var i = FP_ETAPAS.indexOf(s), ant = null;
-        while (--i >= 0) { if (!FP_ETAPAS[i].so || FP_ETAPAS[i].so === p) { ant = FP_ETAPAS[i]; break; } }
-        var pass = ant && e[ant.k] ? Math.round(n / e[ant.k] * 100) : null;
+        while (--i >= 0) { if (tem(FP_ETAPAS[i], p)) { ant = FP_ETAPAS[i]; break; } }
+        var pass = ant && e[ant.k] && n <= e[ant.k] ? Math.round(n / e[ant.k] * 100) : null;
         return '<td><b style="font-weight:600">' + int.format(n) + '</b> <span class="muted fp-pv">' + (s.k === 'visita' ? '' : pctOf(n, e.visita) + ' das visitas') + '</span>' +
           (pass != null ? '<br><small class="muted">' + pass + '% da etapa anterior</small>' : '') + '</td>';
       }).join('') + '</tr>';
@@ -2137,6 +2209,11 @@
   $('content').addEventListener('click', function (e) {
     var b = e.target.closest('.group button'); if (!b) return;
     state.group = b.dataset.g; savePrefs(); render();
+  });
+  // aba Página: troca a página de captação analisada (/ ou /analise)
+  $('content').addEventListener('click', function (e) {
+    var b = e.target.closest('.pg-sel button'); if (!b) return;
+    state.pg = b.dataset.pg; render();
   });
   $('content').addEventListener('click', function (e) {
     var b = e.target.closest('.sz-mes');

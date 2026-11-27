@@ -9,10 +9,11 @@
 //   origens  { pagina: { meta|google|outros: { etapa: n } } } — origem pela sessão (cookie _krob_sid)
 //   etapa "bot" (em dias/origens/prev) = lead cujo e-mail chegou depois pelo webhook do BotConversa
 //            (webhook_log), ligado pela sessão em leads.session_id
-//   histDias [{ d, etapa, o, n }] / histPrev [{ etapa, o, n }] / histMes [{ m, etapa, o, n }]
-//            — histórico da página atual (/) desde jun/2026, antes da medição nova, pela tabela
-//              events (/tracker): rolou = ScrollDepth25, dados = Lead (WhatsApp e pet shop),
-//              lead = Lead<faixa> (escolheu o faturamento). o = meta | outros. histMes ignora o período.
+//   histDias [{ d, etapa, o, p, n }] / histPrev [{ etapa, o, p, n }] / histMes [{ m, etapa, o, p, n }]
+//            — histórico da / e da /analise desde jun/2026, antes da medição nova, pela tabela
+//              events (/tracker): rolou = ScrollDepth25 (só a /), dados = Lead (WhatsApp e pet shop),
+//              lead = Lead<faixa> (escolheu o faturamento). o = meta | outros; p = atual | analise.
+//              histMes ignora o período.
 
 // origem da visita pela tabela sessions (gravada pelo _middleware na chegada)
 const ORIGEM = `CASE
@@ -26,16 +27,20 @@ const BOT = `(SELECT f.sid, f.pagina, date(MIN(w.created_at), '-3 hours') AS d F
   JOIN webhook_log w ON lower(trim(w.email)) = lower(trim(l.email)) AND w.result LIKE '200%' AND w.created_at >= f.created_at
   WHERE f.etapa = 'lead' GROUP BY f.sid, f.pagina) b`;
 
-// histórico pelos eventos do /tracker, só da raiz (com ou sem ?fbclid/utm)
+// histórico pelos eventos do /tracker, da raiz e da /analise (com ou sem ?fbclid/utm). As duas usam o
+// mesmo formulário: Lead no passo do WhatsApp e pet shop, Lead<faixa> ao escolher o faturamento. Só a raiz
+// manda ScrollDepth. p = página ('atual' = /, 'analise' = /analise); desde 10/11/26 o anúncio leva à /analise.
 const RAIZ = 'https://diagnostico.fluxxopet.com.br/';
 const HDIA = "date(e.created_at, '-3 hours')";
 const HETAPA = "CASE WHEN e.event_name = 'ScrollDepth25' THEN 'rolou' WHEN e.event_name = 'Lead' THEN 'dados' ELSE 'lead' END";
 const HORIG = `CASE WHEN s.fbclid != '' OR lower(s.utm_source) IN ('facebook','fb','ig','instagram','meta') OR e.source_url LIKE '%fbclid=%' THEN 'meta' ELSE 'outros' END`;
+const HPAG = `CASE WHEN e.source_url LIKE '${RAIZ}analise%' THEN 'analise' ELSE 'atual' END`;
 const HFROM = `FROM events e LEFT JOIN sessions s ON s.sid = e.session_id
   WHERE (e.event_name IN ('ScrollDepth25', 'Lead') OR e.event_name GLOB 'Lead[0-9]*')
-    AND (e.source_url = '${RAIZ}' OR e.source_url LIKE '${RAIZ}?%' OR e.source_url LIKE '${RAIZ}#%')`;
+    AND (e.source_url = '${RAIZ}' OR e.source_url LIKE '${RAIZ}?%' OR e.source_url LIKE '${RAIZ}#%'
+      OR e.source_url = '${RAIZ}analise' OR e.source_url LIKE '${RAIZ}analise?%' OR e.source_url LIKE '${RAIZ}analise#%')`;
 const hist = (db, sel, grp, extra, binds) =>
-  db.prepare(`SELECT ${sel}${HETAPA} AS etapa, ${HORIG} AS o, COUNT(DISTINCT e.session_id) AS n ${HFROM}${extra} GROUP BY ${grp}`).bind(...binds).all();
+  db.prepare(`SELECT ${sel}${HETAPA} AS etapa, ${HORIG} AS o, ${HPAG} AS p, COUNT(DISTINCT e.session_id) AS n ${HFROM}${extra} GROUP BY ${grp}`).bind(...binds).all();
 
 export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
@@ -74,9 +79,9 @@ export async function onRequestGet({ request, env }) {
   let histDias = [], histPrev = null, histMes = [];
   try {
     const [a, b, c] = await Promise.all([
-      hist(env.DB, `${HDIA} AS d, `, '1, 2, 3', ` AND ${HDIA} BETWEEN ? AND ?`, [since, until]),
-      temPrev ? hist(env.DB, '', '1, 2', ` AND ${HDIA} BETWEEN ? AND ?`, [prevSince, prevUntil]) : null,
-      hist(env.DB, `substr(${HDIA}, 1, 7) AS m, `, '1, 2, 3', ` AND ${HDIA} >= '2026-06-01'`, []),
+      hist(env.DB, `${HDIA} AS d, `, '1, 2, 3, 4', ` AND ${HDIA} BETWEEN ? AND ?`, [since, until]),
+      temPrev ? hist(env.DB, '', '1, 2, 3', ` AND ${HDIA} BETWEEN ? AND ?`, [prevSince, prevUntil]) : null,
+      hist(env.DB, `substr(${HDIA}, 1, 7) AS m, `, '1, 2, 3, 4', ` AND ${HDIA} >= '2026-06-01'`, []),
     ]);
     histDias = a.results || []; histPrev = b ? b.results || [] : null; histMes = c.results || [];
   } catch {}

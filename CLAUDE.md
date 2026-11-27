@@ -132,7 +132,8 @@
   **p.p.**. Connect rate diário pode passar de 100% (o Meta atribui a visualização
   à data do clique, recarregamentos etc.) — é dado do Meta, não bug.
 - **Etapas do cadastro na página** (card na aba Funil): contagem do próprio site, por
-  página (`/` = atual, `/novo` = layout novo), visitantes únicos (`_krob_sid`).
+  página (`/` = atual, `/analise` = analise, `/novo` = layout novo), visitantes únicos (`_krob_sid`).
+  `FP_ETAPAS[].so` = lista de páginas onde a etapa existe.
   - As páginas chamam `etapa('...')` → `POST /api/etapa` (pública, no SKIP_AUTH; só grava
     na tabela `funil_etapas` do D1, **não** vai ao pixel nem ao GA4; robôs e
     `navigator.webdriver` ficam de fora; cada etapa 1× por visitante).
@@ -149,17 +150,29 @@
     totais, por dia, período anterior e origem (join com `sessions`: Meta = fbclid ou utm
     facebook/fb/ig/instagram/meta; Google = gclid ou utm google*; resto = Outros). Medição começou em 2026-10-27.
   - Visitas incluem tráfego fora dos anúncios: não batem com `landing_page_view` do Meta.
-- **Aba Página** (`#pagina`): só a página atual (`/`), as 5 etapas (visita → começou →
-  nome e e-mail → WhatsApp e pet shop → lead). Resumo, 4 KPIs, funil com passagem entre
-  etapas, visitas × leads por dia/semana e tabela de origem. Comparação com o período
-  anterior só aparece se ele inteiro já estava sendo medido.
+- **Aba Página** (`#pagina`): **uma página de captação por vez** — botões "Página: / · /analise" no topo
+  (`.pg-sel`, `state.pg`; sem escolha, `paginaSel` pega a que mais teve visitas no período). Resumo, 4 KPIs,
+  funil dos anúncios, funil contado pelo site, depois do cadastro, gráfico, mês a mês e origem.
+  - **Por que (2026-11-27):** desde 10/11 o anúncio leva à `/analise`, e a aba só lia a `/`: dividia as
+    visualizações do Meta (todas as páginas) pelos leads só da `/` e mostrava 3,8% de conversão em nov
+    (o real era ~9%). O Meta **não separa `lpv` por página**: `diaPagina` decide para onde o anúncio levou
+    em cada dia (antes de 27/10 = `/`; depois, a página com ≥ 90% das visitas do `funil_etapas` no dia;
+    dia dividido = nenhuma) e o funil dos anúncios usa **só os dias da página escolhida** (avisa
+    "só os N dias…"). Comparação com o período anterior só quando os dois períodos inteiros foram da
+    página (`prevDaPagina`).
   - **Histórico (desde 17/06):** funil dos anúncios = visualizações da página (Meta, `lpv`) →
-    rolaram 1/4 (`ScrollDepth25`) → WhatsApp e pet shop (`Lead`) → lead (`Lead<faixa>`), eventos
-    da tabela `events` da raiz, só sessões do Meta (fbclid/utm). Tabela mês a mês desde junho
-    (busca o Meta desde 2026-06-01). Começou o formulário / nome e e-mail só existem desde 27/10 (GA4 tem desde ago).
-  - **Depois do cadastro · caminho até o WhatsApp:** leads → simulador → simulação → clique, e
-    leads → obrigado → clique; total de cliques e quem deixou o e-mail no bot. Usa só dias desde
-    2026-10-28 (`WA_DESDE`), para leads antigos sem essas etapas não puxarem as taxas.
+    rolaram 1/4 (`ScrollDepth25`, **só a `/` manda**) → WhatsApp e pet shop (`Lead`) → lead
+    (`Lead<faixa>`), eventos da tabela `events` da `/` e da `/analise` (a `/analise` usa o formulário
+    do topo da `/`, mesmos eventos), só sessões do Meta. A API devolve `p` (`atual`/`analise`) em
+    `histDias`/`histPrev`/`histMes`. Mês a mês desde junho **soma as duas páginas**.
+  - **Funil contado pelo site** (`PG_ST`): `/` = visita → começou → WhatsApp e pet shop → lead;
+    `/analise` = visita → começou → nome e e-mail → WhatsApp e pet shop → lead. Na `/` a etapa
+    `etapa1` (nome e e-mail) **só existe no formulário do topo** (o de baixo é de um passo só), por isso
+    fica fora do funil dela (antes aparecia "600%"). Passagem acima de 100% vira "etapas não comparáveis".
+  - **Depois do cadastro · caminho até o WhatsApp** (por página): `/` = topo → simulador e baixo →
+    obrigado; `/analise` = simulador. "Chegaram ao bot (aproximado)" = % **dos leads** (o bot recebe o
+    contato também por outros caminhos e passava de 100% de quem clicou). Usa só dias desde
+    2026-10-28 (`WA_DESDE`).
 - **Funil comercial** (`#comercial`): investimento → leads (Meta, campanhas de
   cadastro) → reuniões → fechamentos, com taxa de passagem e custo por etapa.
   - Reuniões: planilha publicada do Google (CSV, colunas Cliente/Data/Status; conta
