@@ -447,6 +447,23 @@
     .gx-lr .m{text-align:right;font-size:.78rem;color:var(--ink-2);white-space:nowrap}
     .gx-lr .m b{display:block;font-size:1.02rem;color:var(--ink);font-weight:600}
     .gx-lr.ruim .t .bar i{background:var(--ink-off)}
+/* retenção dos vídeos (tela Conteúdo) */
+.gx-segs{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:-2px 0 10px}
+.gx-seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--card);border-radius:9px;padding:3px}
+.gx-seg span{font-size:.76rem;color:var(--ink-3);padding:0 4px 0 8px}
+.gx-seg button{border:none;background:none;padding:6px 11px;border-radius:7px;font:inherit;font-size:.8rem;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.gx-seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.gx-ins{margin:2px 0 0 18px;display:flex;flex-direction:column;gap:8px;font-size:.9rem;line-height:1.55;color:var(--ink)}
+.gx-curva{display:flex;gap:3px;align-items:flex-end;height:30px;width:86px}
+.gx-curva i{flex:1;background:var(--bar,#DADCE1);border-radius:2px 2px 0 0;min-height:2px}
+.gx-curva i.h{background:var(--accent)}
+.gx-lr.gx-rv{grid-template-columns:auto minmax(0,1fr) auto 56px 56px}
+.gx-lr.gx-rc{grid-template-columns:minmax(0,1fr) auto auto}
+.gx-lr.pouco{opacity:.72}
+.gx-lr .t small.gx-pouco{color:var(--ink-3);font-style:italic}
+.gx-rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.gx-rk dt{font-size:.72rem;color:var(--ink-2)} .gx-rk dd{font-size:1.02rem;font-weight:600;margin-top:2px;white-space:nowrap}
+@media (max-width:640px){ .gx-lr.gx-rv{grid-template-columns:auto minmax(0,1fr) 48px 48px} .gx-lr.gx-rv .gx-curva{display:none} .gx-lr.gx-rc{grid-template-columns:minmax(0,1fr) auto} .gx-lr.gx-rc .gx-curva{display:none} .gx-rk{grid-template-columns:repeat(2,minmax(0,1fr))} .gx-segs{gap:8px} }
     /* destaques do conteúdo: repetir × cortar */
     .gx-dest{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start}
     .gx-dest .im{width:96px;height:120px;border-radius:12px;object-fit:cover;background:var(--line)}
@@ -704,7 +721,7 @@
     fonte('/api/ac-funil', 10, function () { return S.ac; }, function (r) { S.ac = r; });
     fonte('/api/metas', 0, function () { return S.metas; }, function (r) { S.metas = r; });
     carregarCamp(fresh);
-    if (S.tela === 'conteudo') carregarAds(fresh);
+    if (S.tela === 'conteudo') { carregarAds(fresh); if (S.ret.tudo) carregarAdsTudo(fresh); }
   }
 
   /* ── peças da tela ────────────────────────────────── */
@@ -933,6 +950,129 @@
     };
   };
 
+  /* ── retenção dos vídeos (tela Conteúdo): hook, hold e curva por conteúdo ─────────────────────────────
+     Pedido do dono (2026-11-30): lista de todos os conteúdos que rodaram, com hook rate e hold rate, da
+     campanha de leads e da de distribuição (Seguidores), e insights para montar a estratégia.
+     Hook = visualizações de 3 s ÷ impressões; hold = chegaram a 75% do vídeo ÷ 3 s (definição do dono).
+     Conteúdo = anúncios com o mesmo nome na mesma campanha somados. Período: o do filtro ou tudo desde jun/26
+     (S.ret.tudo). Amostra pequena = menos de 1.000 impressões: aparece, mas não entra nos "melhores". */
+  var RET_CAMP = [[/seguidor/i, 'dist', 'Distribuição'], [/lead|captura/i, 'leads', 'Captura de leads'], [/remarketing/i, 'rmk', 'Remarketing'], [/venda/i, 'vendas', 'Vendas']];
+  var RET_MIN = 1000;
+  S.ret = { tudo: false, camp: 'todas', ord: 'gasto' };
+  try { var r0 = JSON.parse(localStorage.getItem('gestao_ret') || 'null'); if (r0) S.ret = Object.assign(S.ret, r0); } catch (e) {}
+  function campRet(nome) { for (var i = 0; i < RET_CAMP.length; i++) if (RET_CAMP[i][0].test(nome || '')) return RET_CAMP[i]; return [null, 'outras', 'Outras']; }
+  function carregarAdsTudo(fresh) {
+    if (S.ads.tudo !== undefined && !fresh) return;
+    S.ads.tudo = S.ads.tudo || null;
+    fonte('/api/meta-anuncios?since=' + INICIO.meta + '&until=' + HOJE + (fresh ? '&fresh=1' : ''), 10, function () { return S.ads.tudo; }, function (r) { S.ads.tudo = r; });
+  }
+  // soma os anúncios em conteúdos (nome + campanha) e calcula as taxas
+  function conteudos(anuncios) {
+    var g = {};
+    anuncios.forEach(function (a) {
+      if (!a.impr) return;
+      var c = campRet(a.campanha), k = c[1] + '|' + (a.nome || '').trim().toLowerCase();
+      var z = g[k] || (g[k] = { nome: a.nome || 'Sem nome', camp: c[1], campNome: c[2], campanhas: {}, ads: 0, img: null, gasto: 0, impr: 0, cliques: 0, leads: 0, v3s: 0, p25: 0, p50: 0, p75: 0, p100: 0, tm: 0 });
+      z.ads++; z.campanhas[a.campanha] = 1; if (!z.img && a.img) z.img = a.img;
+      ['gasto', 'impr', 'cliques', 'leads', 'v3s', 'p25', 'p50', 'p75', 'p100'].forEach(function (f) { z[f] += a[f] || 0; });
+      z.tm += (a.tempoMedio || 0) * a.impr;
+    });
+    return Object.keys(g).map(function (k) {
+      var z = g[k];
+      z.hook = div(z.v3s, z.impr); z.hold = div(z.p75, z.v3s); z.r25 = div(z.p25, z.v3s); z.r50 = div(z.p50, z.v3s); z.r100 = div(z.p100, z.v3s);
+      z.tm = div(z.tm, z.impr); z.ctr = div(z.cliques, z.impr); z.cpl = div(z.gasto, z.leads); z.pouco = z.impr < RET_MIN;
+      return z;
+    }).filter(function (z) { return z.v3s > 0; });
+  }
+  function somaRet(lista) {
+    var t = { gasto: 0, impr: 0, v3s: 0, p25: 0, p50: 0, p75: 0, p100: 0, tm: 0 };
+    lista.forEach(function (z) { ['gasto', 'impr', 'v3s', 'p25', 'p50', 'p75', 'p100'].forEach(function (f) { t[f] += z[f]; }); t.tm += (z.tm || 0) * z.impr; });
+    t.hook = div(t.v3s, t.impr); t.hold = div(t.p75, t.v3s); t.r25 = div(t.p25, t.v3s); t.r50 = div(t.p50, t.v3s); t.r100 = div(t.p100, t.v3s); t.tm = div(t.tm, t.impr);
+    return t;
+  }
+  // mini curva: de cada 100 que ficaram 3 s, quantos chegam a 25/50/75/100%
+  function curvaRet(z) {
+    return '<span class="gx-curva" aria-label="Chegaram a 25%: ' + pctL(z.r25) + ', 50%: ' + pctL(z.r50) + ', 75%: ' + pctL(z.hold) + ', 100%: ' + pctL(z.r100) + ' de quem ficou 3 s">' +
+      [[1, '3 s'], [z.r25, '25%'], [z.r50, '50%'], [z.hold, '75%'], [z.r100, '100%']].map(function (p, i) {
+        return '<i class="' + (i === 3 ? 'h' : '') + '" style="height:' + Math.max(4, Math.round((p[0] || 0) * 100)) + '%" title="' + p[1] + ': ' + pctL(p[0]) + '"></i>';
+      }).join('') + '</span>';
+  }
+  function insightsRet(lista, t) {
+    var out = [], firmes = lista.filter(function (z) { return !z.pouco; });
+    var pct100 = function (v) { return ok(v) ? Math.round(v * 100) : '—'; };
+    // 1) onde perde
+    var passos = [['os 3 primeiros segundos', '25% do vídeo', t.r25], ['25%', '50%', div(t.r50, t.r25)], ['50%', '75%', div(t.hold, t.r50)], ['75%', 'o fim', div(t.r100, t.hold)]];
+    var pior = passos.filter(function (p) { return ok(p[2]); }).sort(function (a, b) { return a[2] - b[2]; })[0];
+    out.push('De cada 100 pessoas que param no vídeo, <b>' + pct100(t.r25) + ' chegam a 25%</b> e <b>' + pct100(t.hold) + ' a 75%</b>' + (ok(t.tm) ? '; em média assistem ' + dec1.format(t.tm) + ' s' : '') + '.' +
+      (pior ? ' A maior perda é entre ' + pior[0] + ' e ' + pior[1] + ': <b class="t-bad">' + Math.round((1 - pior[2]) * 100) + '% saem ali</b>.' : ''));
+    // 2) melhores (amostra firme)
+    var mHook = firmes.slice().sort(function (a, b) { return b.hook - a.hook; })[0], mHold = firmes.slice().sort(function (a, b) { return b.hold - a.hold; })[0];
+    if (mHook) out.push('Mais prende no início: <b>' + esc(mHook.nome) + '</b> (' + pctL(mHook.hook) + ' de hook, ' + esc(mHook.campNome) + ').' +
+      (mHold && mHold !== mHook ? ' Mais segura até 75%: <b>' + esc(mHold.nome) + '</b> (' + pctL(mHold.hold) + ' de hold, ' + esc(mHold.campNome) + ').' : ''));
+    // 3) campanha que para, mas não segura
+    var porC = {}; lista.forEach(function (z) { (porC[z.camp] = porC[z.camp] || []).push(z); });
+    Object.keys(porC).forEach(function (c) {
+      var s = somaRet(porC[c]);
+      if (s.impr >= RET_MIN && ok(s.hook) && ok(s.hold) && s.hook >= t.hook && s.hold <= t.hold * 0.6)
+        out.push('<b>' + esc(porC[c][0].campNome) + '</b> prende mais que a média (' + pctL(s.hook) + ' de hook) e segura bem menos (' + pctL(s.hold) + ' de hold): <b class="t-bad">compra a parada, não a atenção</b>.');
+    });
+    // 4) concentração do investimento
+    var top = lista.slice().sort(function (a, b) { return b.gasto - a.gasto; })[0];
+    if (top && t.gasto && top.gasto / t.gasto >= 0.4) out.push('<b>' + esc(top.nome) + '</b> levou ' + Math.round(top.gasto / t.gasto * 100) + '% do investimento em vídeo.');
+    // 5) promissores sem verba
+    var teste = lista.filter(function (z) { return z.impr >= 200 && top && z.gasto < top.gasto * 0.1 && ((ok(z.hook) && z.hook >= t.hook * 1.2) || (ok(z.hold) && z.hold >= t.hold * 1.2)); })
+      .sort(function (a, b) { return (b.hook + b.hold) - (a.hook + a.hold); }).slice(0, 4);
+    if (teste.length) out.push('Deram sinal bom com pouca verba, <b>vale testar com orçamento próprio</b>: ' + teste.map(function (z) { return esc(z.nome) + ' (hook ' + pctL(z.hook) + ', hold ' + pctL(z.hold) + ')'; }).join('; ') + '.');
+    return out;
+  }
+  function retencaoHtml() {
+    var J = janelas(), A = S.ret.tudo ? S.ads.tudo : S.ads[J.c0];
+    if (S.ret.tudo) carregarAdsTudo();
+    var seg = function (k, v, t) { return '<button type="button" class="' + (S.ret[k] === v ? 'on' : '') + '" data-ret="' + k + '" data-v="' + v + '" aria-pressed="' + (S.ret[k] === v) + '">' + t + '</button>'; };
+    var head = '<h3 class="gx-h">Retenção dos vídeos</h3><div class="gx-segs"><div class="gx-seg">' + seg('tudo', false, esc(P().per)) + seg('tudo', true, 'Tudo desde jun/26') + '</div>';
+    if (!A) return head + '</div><div class="skel" style="height:260px"></div>';
+    if (!A.ok) return head + '</div><div class="card"><p class="gx-vazio">Não consegui ler os anúncios no Meta (' + esc(A.error) + ').</p></div>';
+    var todos = conteudos(A.anuncios), camps = {};
+    todos.forEach(function (z) { camps[z.camp] = z.campNome; });
+    if (S.ret.camp !== 'todas' && !camps[S.ret.camp]) S.ret.camp = 'todas';
+    var lista = todos.filter(function (z) { return S.ret.camp === 'todas' || z.camp === S.ret.camp; });
+    head += '<div class="gx-seg">' + seg('camp', 'todas', 'Todas') + Object.keys(camps).map(function (c) { return seg('camp', c, esc(camps[c])); }).join('') + '</div>' +
+      '<div class="gx-seg"><span>Ordenar:</span>' + seg('ord', 'gasto', 'Investido') + seg('ord', 'hook', 'Hook') + seg('ord', 'hold', 'Hold') + '</div></div>';
+    if (!lista.length) return head + '<div class="card"><p class="gx-vazio">Nenhum vídeo com visualização ' + (S.ret.tudo ? 'desde junho' : P().nas) + '.</p></div>';
+    var t = somaRet(lista), ord = S.ret.ord;
+    lista.sort(function (a, b) {
+      if (ord !== 'gasto' && a.pouco !== b.pouco) return a.pouco ? 1 : -1;   // amostra pequena no fim quando ordena por taxa
+      return ((b[ord] || 0) - (a[ord] || 0)) || (b.gasto - a.gasto);
+    });
+    // insights + curva média
+    var ins = '<section class="card"><div class="chart-head"><span class="label"><span class="ms" aria-hidden="true">lightbulb</span>O que os números dizem</span><div class="legend"><span>' +
+      (S.ret.camp === 'todas' ? 'todas as campanhas' : esc(camps[S.ret.camp])) + '</span></div></div><ul class="gx-ins">' + insightsRet(lista, t).map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></section>';
+    var media = cartao('show_chart', 'Até onde as pessoas assistem', '<span>de cada 100 que ficaram 3 s</span>',
+      barrasH([{ nome: '3 primeiros segundos', v: 1 }, { nome: 'Chegaram a 25%', v: t.r25 }, { nome: 'Chegaram a 50%', v: t.r50 }, { nome: 'Chegaram a 75% (hold)', v: t.hold }, { nome: 'Assistiram até o fim', v: t.r100 }], pctL, function (it, k) { return k === 3; }) +
+      '<dl class="gx-rk"><div><dt>Hook' + hint('Visualizações de 3 s ÷ impressões: quantos param no vídeo.') + '</dt><dd>' + pctL(t.hook) + '</dd></div><div><dt>Hold' + hint('Chegaram a 75% do vídeo ÷ visualizações de 3 s.') + '</dt><dd>' + pctL(t.hold) + '</dd></div>' +
+      '<div><dt>Tempo médio</dt><dd>' + (ok(t.tm) ? dec1.format(t.tm) + ' s' : '—') + '</dd></div><div><dt>Investido</dt><dd>' + m0(t.gasto) + '</dd></div></dl>');
+    // por campanha (só com "Todas")
+    var porCamp = '';
+    if (S.ret.camp === 'todas' && Object.keys(camps).length > 1) {
+      var cs = Object.keys(camps).map(function (c) { var s = somaRet(todos.filter(function (z) { return z.camp === c; })); s.nome = camps[c]; s.n = todos.filter(function (z) { return z.camp === c; }).length; return s; }).sort(function (a, b) { return b.gasto - a.gasto; });
+      porCamp = cartao('campaign', 'Por campanha', '<span>hook · hold</span>', '<div class="gx-li">' + cs.map(function (s) {
+        return '<div class="gx-lr gx-rc"><div class="t"><b>' + esc(s.nome) + '</b><small>' + s.n + (s.n === 1 ? ' conteúdo' : ' conteúdos') + ' · ' + m0(s.gasto) + ' · ' + n0(s.impr) + ' impressões</small></div>' + curvaRet(s) +
+          '<div class="m"><b>' + pctL(s.hook) + ' · ' + pctL(s.hold) + '</b>hook · hold</div></div>';
+      }).join('') + '</div>');
+    }
+    var img = function (z) { return z.img ? '<img class="im" src="' + esc(z.img) + '" alt="" loading="lazy">' : '<span class="im"></span>'; };
+    var rows = '<div class="gx-li">' + lista.map(function (z) {
+      var info = [esc(z.campNome), m0(z.gasto), n0(z.impr) + ' impr.', z.leads ? n0(z.leads) + ' leads · ' + money(z.cpl) + ' cada' : '', 'CTR ' + pct2(z.ctr), ok(z.tm) ? dec1.format(z.tm) + ' s em média' : ''].filter(Boolean).join(' · ');
+      return '<div class="gx-lr gx-rv' + (z.pouco ? ' pouco' : '') + '">' + img(z) + '<div class="t"><b title="' + esc(z.nome) + (z.ads > 1 ? ' (' + z.ads + ' anúncios)' : '') + '">' + esc(z.nome) + '</b><small>' + info + '</small>' +
+        (z.pouco ? '<small class="gx-pouco">amostra pequena (menos de ' + n0(RET_MIN) + ' impressões)</small>' : '') + '</div>' + curvaRet(z) +
+        '<div class="m"><b>' + pctL(z.hook) + '</b>hook</div><div class="m"><b>' + pctL(z.hold) + '</b>hold</div></div>';
+    }).join('') + '</div>';
+    var lst = cartao('movie', 'Todos os conteúdos', '<span>' + lista.length + (lista.length === 1 ? ' vídeo' : ' vídeos') + ' · ' + (S.ret.tudo ? 'desde jun/26' : esc(P().per)) + '</span>', rows +
+      '<p class="gx-nota">Hook = visualizações de 3 s ÷ impressões. Hold = chegaram a 75% do vídeo ÷ visualizações de 3 s. A curva mostra, de cada 100 que ficaram 3 s, quantos chegam a 25, 50, 75 (em laranja) e 100% do vídeo. ' +
+      'Anúncios com o mesmo nome na mesma campanha são somados. O Meta não informa a duração do vídeo: 75% de um vídeo curto é mais fácil que de um longo.</p>');
+    return head + ins + (porCamp ? '<div class="gx-grid2">' + media + porCamp + '</div>' : '<div style="margin-bottom:10px">' + media + '</div>') + lst;
+  }
+
   TELAS.conteudo = function (o) {
     var J = janelas(), A = S.ads[J.c0], T = titulo('Conteúdo', 'Quais anúncios e posts funcionam, e o que repetir?');
     carregarAds();
@@ -972,7 +1112,7 @@
           '<p>' + esc(m.legenda || 'Sem legenda') + '</p><small class="d">' + ddmm(m.data) + (O.semMetricas ? ' · ' + n0(m.comentarios) + ' coment.' : ' · ' + n0(m.salvos) + ' salv. · ' + n0(m.compart) + ' compart.') + '</small></div></a>';
       }).join('') + '</div>' + (O.semMetricas ? '<p class="gx-nota">O token do Meta não lê alcance, salvamentos e compartilhamentos dos posts; a grade usa curtidas.</p>' : '');
     return {
-      html: T + dest + cartao('ads_click', 'Todos os anúncios', '<span>por leads, ' + P().per + '</span>', lista + (temSite ? '' : '<p class="gx-nota">MQL por anúncio aparece quando a UTM do lead traz o id do anúncio.</p>')) +
+      html: T + dest + retencaoHtml() + cartao('ads_click', 'Todos os anúncios', '<span>por leads, ' + P().per + '</span>', lista + (temSite ? '' : '<p class="gx-nota">MQL por anúncio aparece quando a UTM do lead traz o id do anúncio.</p>')) +
         '<h3 class="gx-h">Posts do Instagram</h3>' + cartao('photo_library', 'Publicados no período', '<span>' + (O.semMetricas ? 'por curtidas' : 'por alcance') + '</span>', grade),
       draw: function () {},
     };
@@ -1097,6 +1237,13 @@
   $('mesSel').addEventListener('change', function () {
     S.mes = this.value || null; marcaPeriodo(); guardaPeriodo();
     carregarCamp(); render();
+  });
+  // retenção dos vídeos: período, campanha e ordem (preferência do navegador)
+  $('content').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ret]'); if (!b) return;
+    var k = b.dataset.ret, v = b.dataset.v; S.ret[k] = k === 'tudo' ? v === 'true' : v;
+    try { localStorage.setItem('gestao_ret', JSON.stringify(S.ret)); } catch (x) {}
+    render();
   });
   $('refresh').addEventListener('click', function () { carregar(true); });
   window.addEventListener('hashchange', function () { irPara(location.hash.slice(1)); });

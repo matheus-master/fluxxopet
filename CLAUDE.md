@@ -330,6 +330,14 @@
 - Cuidado com nomes de classe: o visual copiado estiliza classes soltas do /trafego (ex.: `.top`, o
   cabeçalho, que no celular ganha margem negativa). Use classes `gx-*` ou aninhadas; `colisao.cjs` (rascunho)
   ajudou a conferir.
+- **Tela Conteúdo · Retenção dos vídeos** (pedido do dono, 2026-11-30: "lista de todos os conteúdos com hook e hold … para montar a estratégia"):
+  conteúdo = anúncios com o mesmo nome na mesma campanha somados (`conteudos()`); campanhas agrupadas por nome (`RET_CAMP`:
+  Seguidores = Distribuição, Leads/Captura, Remarketing, Vendas). Hook = 3 s ÷ impressões; **hold = 75% ÷ 3 s**; curva 3 s → 25/50/75/100%
+  (`curvaRet`); tempo médio; CTR; leads e CPL. Botões: período do filtro × "Tudo desde jun/26" (`carregarAdsTudo`, `S.ads.tudo`),
+  campanha e ordem (investido/hook/hold), salvos em `localStorage.gestao_ret`. "O que os números dizem" (`insightsRet`): onde a curva
+  mais perde, melhor hook/hold com ≥ 1.000 impressões (`RET_MIN`; abaixo = "amostra pequena", fica no fim ao ordenar por taxa),
+  campanha com hook ≥ média e hold ≤ 60% da média ("compra a parada, não a atenção"), concentração ≥ 40% do investimento e
+  conteúdos com < 10% do investimento do maior e hook ou hold ≥ 1,2× a média ("vale testar com orçamento próprio").
 - Ainda não medido (aparece como "não medido"): vendedor, motivos de perda/desqualificação, tempo até o 1º
   contato, nutrição.
 
