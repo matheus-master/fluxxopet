@@ -461,6 +461,29 @@
 .gx-lr.gx-rc{grid-template-columns:minmax(0,1fr) auto auto}
 .gx-lr.pouco{opacity:.72}
 .gx-lr .t small.gx-pouco{color:var(--ink-3);font-style:italic}
+/* direcionamento de conteúdo (tela Conteúdo) */
+.gx-acoes{gap:12px}
+.gx-acoes .sz-pill{height:22px;padding:0 9px;font-size:.72rem;vertical-align:1px;margin-right:2px}
+.gx-acoes .sz-pill .ms{display:none}
+.gx-tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
+.gx-tag{font-size:.68rem;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--canvas);color:var(--ink-2);white-space:nowrap}
+.gx-tag.o{background:var(--accent-soft);color:var(--accent)}
+.gx-tag.q{background:none;border:1px dashed var(--line);color:var(--ink-3);font-weight:500}
+.gx-lr.gx-mt{align-items:start}
+.gx-lr.gx-mt .m{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.gx-lr.gx-mt .m .sz-pill{height:22px;padding:0 9px;font-size:.72rem}
+.gx-lr.gx-mt .m .sz-pill .ms{display:none}
+.gx-lr .t small.gx-px{color:var(--ink-2);white-space:normal;margin-top:3px}
+.gx-pilha{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.gx-pauta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
+.gx-pt{padding-top:2px}
+.gx-pt p.g{font-size:.95rem;font-weight:500;line-height:1.45;margin:6px 0 4px}
+.gx-pt p.c{font-size:.84rem;color:var(--ink-2);line-height:1.45}
+.gx-pt small{display:block;font-size:.74rem;color:var(--ink-3);margin-top:4px;line-height:1.45}
+.gx-chk{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-2)}
+.gx-chk summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.gx-chk ul{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:5px;line-height:1.45}
+@media (max-width:640px){ .gx-lr.gx-mt{grid-template-columns:auto minmax(0,1fr)} .gx-lr.gx-mt .m{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:4px 8px;text-align:left;white-space:normal} .gx-lr.gx-mt .m b{display:inline;order:-1} .gx-lr.gx-mt .m .sz-pill{order:-2;align-self:center} }
 .gx-rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .gx-rk dt{font-size:.72rem;color:var(--ink-2)} .gx-rk dd{font-size:1.02rem;font-weight:600;margin-top:2px;white-space:nowrap}
 @media (max-width:640px){ .gx-lr.gx-rv{grid-template-columns:auto minmax(0,1fr) 48px 48px} .gx-lr.gx-rv .gx-curva{display:none} .gx-lr.gx-rc{grid-template-columns:minmax(0,1fr) auto} .gx-lr.gx-rc .gx-curva{display:none} .gx-rk{grid-template-columns:repeat(2,minmax(0,1fr))} .gx-segs{gap:8px} }
@@ -966,15 +989,16 @@
     S.ads.tudo = S.ads.tudo || null;
     fonte('/api/meta-anuncios?since=' + INICIO.meta + '&until=' + HOJE + (fresh ? '&fresh=1' : ''), 10, function () { return S.ads.tudo; }, function (r) { S.ads.tudo = r; });
   }
-  // soma os anúncios em conteúdos (nome + campanha) e calcula as taxas
-  function conteudos(anuncios) {
+  // soma os anúncios em conteúdos (nome + campanha) e calcula as taxas; agrupar = todos (vídeo ou não),
+  // conteudos = só os vídeos (retenção)
+  function agrupar(anuncios) {
     var g = {};
     anuncios.forEach(function (a) {
       if (!a.impr) return;
       var c = campRet(a.campanha), k = c[1] + '|' + (a.nome || '').trim().toLowerCase();
-      var z = g[k] || (g[k] = { nome: a.nome || 'Sem nome', camp: c[1], campNome: c[2], campanhas: {}, ads: 0, img: null, gasto: 0, impr: 0, cliques: 0, leads: 0, v3s: 0, p25: 0, p50: 0, p75: 0, p100: 0, tm: 0 });
-      z.ads++; z.campanhas[a.campanha] = 1; if (!z.img && a.img) z.img = a.img;
-      ['gasto', 'impr', 'cliques', 'leads', 'v3s', 'p25', 'p50', 'p75', 'p100'].forEach(function (f) { z[f] += a[f] || 0; });
+      var z = g[k] || (g[k] = { nome: a.nome || 'Sem nome', camp: c[1], campNome: c[2], campanhas: {}, ads: 0, img: null, texto: '', gasto: 0, impr: 0, cliques: 0, leads: 0, comentarios: 0, v3s: 0, p25: 0, p50: 0, p75: 0, p100: 0, tm: 0 });
+      z.ads++; z.campanhas[a.campanha] = 1; if (!z.img && a.img) z.img = a.img; if (!z.texto && a.texto) z.texto = a.texto;
+      ['gasto', 'impr', 'cliques', 'leads', 'comentarios', 'v3s', 'p25', 'p50', 'p75', 'p100'].forEach(function (f) { z[f] += a[f] || 0; });
       z.tm += (a.tempoMedio || 0) * a.impr;
     });
     return Object.keys(g).map(function (k) {
@@ -982,8 +1006,9 @@
       z.hook = div(z.v3s, z.impr); z.hold = div(z.p75, z.v3s); z.r25 = div(z.p25, z.v3s); z.r50 = div(z.p50, z.v3s); z.r100 = div(z.p100, z.v3s);
       z.tm = div(z.tm, z.impr); z.ctr = div(z.cliques, z.impr); z.cpl = div(z.gasto, z.leads); z.pouco = z.impr < RET_MIN;
       return z;
-    }).filter(function (z) { return z.v3s > 0; });
+    });
   }
+  function conteudos(anuncios) { return agrupar(anuncios).filter(function (z) { return z.v3s > 0; }); }
   function somaRet(lista) {
     var t = { gasto: 0, impr: 0, v3s: 0, p25: 0, p50: 0, p75: 0, p100: 0, tm: 0 };
     lista.forEach(function (z) { ['gasto', 'impr', 'v3s', 'p25', 'p50', 'p75', 'p100'].forEach(function (f) { t[f] += z[f]; }); t.tm += (z.tm || 0) * z.impr; });
@@ -1025,11 +1050,165 @@
     if (teste.length) out.push('Deram sinal bom com pouca verba, <b>vale testar com orçamento próprio</b>: ' + teste.map(function (z) { return esc(z.nome) + ' (hook ' + pctL(z.hook) + ', hold ' + pctL(z.hold) + ')'; }).join('; ') + '.');
     return out;
   }
+  function segRet(k, v, t) { return '<button type="button" class="' + (S.ret[k] === v ? 'on' : '') + '" data-ret="' + k + '" data-v="' + v + '" aria-pressed="' + (S.ret[k] === v) + '">' + t + '</button>'; }
+
+  /* ── direcionamento de conteúdo (tela Conteúdo): método da skill "marketing-copy-instagram" ──────────────
+     Pedido do dono (2026-11-30): usar o método de copy dele no painel, de forma estratégica.
+     Objetivo do post: Seguidor (campanha de Seguidores ou CTA "me segue") ou Comentário (CTA "comenta").
+     Validação: custo por seguidor < R$ 1,50 (valor relativo) e custo por comentário < R$ 3,50. Esteira saudável:
+     ≥ 2 posts de seguidor validados e 1–2 de comentário. Tipo de copy: Case / Passos / Verdade inconveniente.
+     Zona de consciência: Z1–Z4 (seguidor rende em Z1–Z2, comentário em Z3–Z4).
+     O Meta não atribui seguidor a anúncio: custo por seguidor do post = gasto ÷ (visitas ao perfil do post ×
+     seguidores ganhos ÷ visitas ao perfil da conta, nos dias com seguidor medido). O ganho inclui orgânico,
+     então a estimativa é otimista. Classificação automática pelo nome + legenda do post; etiquetas no nome do
+     anúncio mandam: [Seguir]/[Comentar], [Case]/[Passos]/[Verdade], Z1–Z4. Julga só depois de gastar 10× a meta. */
+  var METODO = { seg: 1.5, com: 3.5, fator: 10 };
+  var RX = {
+    tagObj: /\[(seguir|seguidor|comentar|coment[aá]rio)\]/i, tagTipo: /\[(case|passos|verdade)\]/i, tagZona: /\bZ([1-4])\b/,
+    comentar: /\bcomente\b|\bcomenta\b|\bcomentar\b|(escreve|deixa|digita|manda)[^.!?\n]{0,30}\bcoment/i,
+    seguir: /\bme segue\b|\bsiga (o|a|nosso|@)|\bsegue (o|a|nosso|a gente|@)|\bsegue a fluxxo/i,
+    case_: /depoimento|\bcase\b|\bclientes?\b|ajudei|ajudamos|economiz|antes e depois|recuper/i,
+    passos: /\bpassos?\b|caminho|processo|m[eé]todo|checklist|\b\d+\s*(formas|dicas|erros|coisas|motivos|sinais)\b|\bcomo (fazer|reduzir|pagar|economizar|sair|saber|organizar)\b/i,
+    verdade: /\berr(a|o|ou|am)\b|errad|ningu[eé]m (te )?(conta|fala|ensina)|s[oó] entrega|mentira|verdade|cuidado|pagando (a )?mais|perdendo dinheiro|n[aã]o (te )?ensin/i,
+    z4: /j[aá] (tentou|trocou|testou)|trocar de contador|outro contador|s[oó] entrega guias?|cansad|frustr/i,
+    z3: /depoimento|\bcase\b|diagn[oó]stico|agend|fale com|chama no|link na bio|consultoria/i,
+    z1: /voc[eê] sabia|oportunidade|reforma tribut|novidade|ningu[eé]m (te )?fala|pouca gente sabe/i,
+    z2: /se voc[eê]|sabe quando|voc[eê] (vende|tem|abre)|empres[aá]ri[oa] pet|dono de pet|pet ?shop/i,
+  };
+  var TIPOS = { case: 'Case', passos: 'Passos', verdade: 'Verdade inconveniente' };
+  function classifica(z) {
+    var t = z.nome + '\n' + (z.texto || ''), m;
+    m = z.nome.match(RX.tagObj);
+    z.obj = m ? (/^seg/i.test(m[1]) ? 'seg' : 'com') : RX.comentar.test(t) ? 'com' : z.camp === 'dist' || (RX.seguir.test(t) && z.camp !== 'leads') ? 'seg' : 'fora';
+    m = z.nome.match(RX.tagTipo);
+    z.tipo = m ? m[1].toLowerCase() : RX.case_.test(t) ? 'case' : RX.passos.test(t) ? 'passos' : RX.verdade.test(t) ? 'verdade' : null;
+    m = z.nome.match(RX.tagZona);
+    z.zona = m ? +m[1] : RX.z4.test(t) ? 4 : RX.z3.test(t) ? 3 : RX.z1.test(t) ? 1 : RX.z2.test(t) ? 2 : null;
+  }
+  // seguidores ÷ visitas ao perfil da conta, nos dias do período com seguidor medido (no máximo 1 por visita)
+  function taxaSeguidor(M, ini, fim) {
+    if (!M || !M.ok) return null;
+    var f = 0, v = 0, g = 0, dias = 0;
+    M.daily.forEach(function (d) { if (d.date < ini || d.date > fim || d.followers == null) return; f += d.followers; v += d.visits; g += d.segSpend; dias++; });
+    return { taxa: v ? Math.min(1, f / v) : null, seg: f, vis: v, cpf: div(g, f), dias: dias };
+  }
+  function avalia(z, F, mv) {
+    classifica(z);
+    z.meta = z.obj === 'seg' ? METODO.seg : z.obj === 'com' ? METODO.com : null;
+    if (!z.meta) { z.st = 'fora'; return; }
+    z.minGasto = z.meta * METODO.fator;
+    if (z.obj === 'seg') { z.res = F && F.taxa ? z.cliques * F.taxa : null; if (z.res == null) { z.st = 'semdado'; z.custo = null; return; } }
+    else z.res = z.comentarios;
+    z.custo = z.res ? z.gasto / z.res : null;
+    var bate = z.custo != null && z.custo < z.meta;
+    z.st = z.gasto >= z.minGasto ? (bate ? 'ok' : 'nao') : (bate ? 'promissor' : 'pouco');
+    z.prende = ok(z.hook) && ok(z.hold) && mv && z.hook >= mv.hook && z.hold <= mv.hold * 0.6;
+  }
+  var ST = { ok: ['good', 'Validou'], nao: ['bad', 'Não validou'], promissor: ['good', 'Promissor'], pouco: ['flat', 'Pouco dado'], semdado: ['flat', 'Sem seguidor medido'] };
+  function proximoPasso(z) {
+    if (z.st === 'ok') return z.obj === 'seg' ? 'Escale a verba e confira se os novos seguidores têm cara de pix (donos de pet shop).' : 'Escale a verba e responda rápido no DM quem comentou.';
+    if (z.st === 'nao') return z.prende ? 'Prende e não segura: mantenha o gancho e refaça o desenvolvimento.' : 'Troque o gancho e a zona de consciência antes de trocar o tema.';
+    if (z.st === 'promissor') return 'Abaixo da meta até agora: deixe chegar a ' + m0(z.minGasto) + ' e, se continuar, escale.';
+    if (z.st === 'pouco') return 'Deixe rodar até ' + m0(z.minGasto) + ' (10× a meta) antes de julgar.';
+    return 'Sem seguidor medido no período para estimar o custo.';
+  }
+  function etiquetas(z) {
+    return '<span class="gx-tags"><span class="gx-tag o">' + (z.obj === 'seg' ? 'Seguidor' : 'Comentário') + '</span>' +
+      '<span class="gx-tag' + (z.zona ? '' : ' q') + '">' + (z.zona ? 'Z' + z.zona : 'Zona ?') + '</span>' +
+      '<span class="gx-tag' + (z.tipo ? '' : ' q') + '">' + (z.tipo ? TIPOS[z.tipo] : 'Tipo ?') + '</span></span>';
+  }
+  // modelos de pauta (nicho: contabilidade para pet shop). Ganchos são modelos: trocar pelos números reais.
+  var PAUTA = {
+    com: { case: ['Como um pet shop que fatura R$ 100 mil por mês parou de pagar imposto a mais no Simples', 'Comenta DIAGNÓSTICO que eu te mando como saber se é o seu caso'],
+      passos: ['O caminho para o pet shop recuperar o imposto pago a mais nos últimos 5 anos', 'Comenta RECUPERAR que eu te explico o primeiro passo no direct'],
+      verdade: ['Já trocou de contador e continua pagando a mesma coisa? O problema não é o contador, é a classificação dos seus produtos', 'Comenta GUIA que eu te mostro onde olhar na sua'] },
+    seg: { case: ['O que mudou no imposto de um pet shop quando a ração e o remédio foram separados na nota', 'Me segue para ver os próximos casos'],
+      passos: ['3 sinais de que o seu pet shop está pagando imposto em dobro', 'Me segue para não pagar imposto a mais'],
+      verdade: ['Pet shop, seu contador não te contou: ração, remédio e banho e tosa não pagam o mesmo imposto', 'Me segue para entender o imposto do seu pet shop'] },
+  };
+  function direcaoHtml() {
+    var J = janelas(), A = S.ret.tudo ? S.ads.tudo : S.ads[J.c0], M = S.ret.tudo ? S.meta : S.camp[J.c0];
+    if (S.ret.tudo) carregarAdsTudo();
+    var head = '<h3 class="gx-h">Direcionamento de conteúdo</h3><div class="gx-segs"><div class="gx-seg">' + segRet('tudo', false, esc(P().per)) + segRet('tudo', true, 'Tudo desde jun/26') + '</div></div>';
+    if (!A) return head + '<div class="skel" style="height:220px"></div>';
+    if (!A.ok) return head + '<div class="card"><p class="gx-vazio">Não consegui ler os anúncios no Meta (' + esc(A.error) + ').</p></div>';
+    var ini = S.ret.tudo ? INICIO.meta : J.c0, fim = S.ret.tudo ? HOJE : J.c1, F = taxaSeguidor(M, ini, fim);
+    var todos = agrupar(A.anuncios), mv = somaRet(todos.filter(function (z) { return z.v3s > 0; }));
+    todos.forEach(function (z) { avalia(z, F, mv); });
+    var met = todos.filter(function (z) { return z.st !== 'fora'; }).sort(function (a, b) { return b.gasto - a.gasto; });
+    var fora = todos.length - met.length, segs = met.filter(function (z) { return z.obj === 'seg'; }), coms = met.filter(function (z) { return z.obj === 'com'; });
+    var segOk = segs.filter(function (z) { return z.st === 'ok'; }), comOk = coms.filter(function (z) { return z.st === 'ok'; });
+    var nomes = function (l) { return l.slice(0, 3).map(function (z) { return '<b>' + esc(z.nome) + '</b>'; }).join(', ') + (l.length > 3 ? ' e mais ' + (l.length - 3) : ''); };
+    var acoes = [];
+    // 1) a esteira: 2 de seguidor + 1–2 de comentário validados
+    var prom = function (l) { return l.filter(function (z) { return z.st === 'promissor'; }); };
+    acoes.push((segOk.length >= 2 ? pill('good', 'Ok') : pill('bad', 'Falta')) + ' <b>Posts de seguidor validados: ' + segOk.length + ' de 2.</b> ' +
+      (segOk.length ? 'Validaram: ' + nomes(segOk) + '. ' : '') +
+      (segOk.length >= 2 ? 'Mantenha a verba neles e teste um novo por semana para não depender de um só.' :
+        prom(segs).length ? 'Mais perto de validar: ' + nomes(prom(segs)) + '; deixe chegar a ' + m0(METODO.seg * METODO.fator) + ' de investimento.' :
+        'Crie posts de seguidor em Z1 ou Z2 com o pedido "me segue" no fim.'));
+    acoes.push((comOk.length >= 1 ? pill('good', 'Ok') : pill('bad', 'Falta')) + ' <b>Posts de comentário validados: ' + comOk.length + ' de 1–2.</b> ' +
+      (!coms.length ? 'Nenhum post no período pede comentário. Sem eles não há conversa no DM: crie 1–2 posts de compradores em Z3 ou Z4 com "Comenta X que eu te mando…" e meta de ' + money(METODO.com) + ' por comentário.' :
+        comOk.length ? 'Validaram: ' + nomes(comOk) + '. Responda no DM no mesmo dia: é ali que vira venda.' :
+        'Pedem comentário, mas ainda não validaram: ' + nomes(coms) + '.'));
+    // 2) custo por seguidor da conta
+    if (F && F.cpf != null) acoes.push((F.cpf < METODO.seg ? pill('good', 'Na meta') : pill('bad', 'Acima')) + ' <b>Custo por seguidor da conta: ' + money(F.cpf) + '</b> (meta ' + money(METODO.seg) + '). ' +
+      n0(F.seg) + ' seguidores novos para ' + n0(F.vis) + ' visitas ao perfil: <b>' + pctL(F.taxa) + ' das visitas viram seguidor</b>' + (F.taxa != null && F.taxa < 0.15 ? '; a bio e os primeiros posts do perfil estão segurando pouco quem chega' : '') + '.');
+    // 3) tipo de copy que mais rende e o que falta testar
+    var porTipo = {};
+    met.filter(function (z) { return z.tipo && z.res != null && z.gasto >= z.minGasto; }).forEach(function (z) {
+      var p = porTipo[z.tipo] || (porTipo[z.tipo] = { g: 0, r: 0 }); p.g += z.gasto / z.meta; p.r += z.res;   // custo relativo à meta
+    });
+    var tiposR = Object.keys(porTipo).map(function (k) { return { k: k, idx: porTipo[k].r ? porTipo[k].g / porTipo[k].r : Infinity }; }).sort(function (a, b) { return a.idx - b.idx; });
+    var faltam = Object.keys(TIPOS).filter(function (k) { return !met.some(function (z) { return z.tipo === k; }); });
+    if (tiposR.length) acoes.push('<b>Tipo de copy que mais rende: ' + TIPOS[tiposR[0].k] + '</b> (' + (isFinite(tiposR[0].idx) ? 'custo em ' + Math.round(tiposR[0].idx * 100) + '% da meta' : 'sem resultado') + ')' +
+      (tiposR.length > 1 ? '; pior: ' + TIPOS[tiposR[tiposR.length - 1].k] + '.' : '.') + (faltam.length ? ' Ainda não testado: <b>' + faltam.map(function (k) { return TIPOS[k]; }).join(' e ') + '</b>.' : ''));
+    else if (faltam.length < 3) acoes.push('Nenhum tipo de copy tem investimento suficiente para comparar ainda.' + (faltam.length ? ' Ainda não testado: <b>' + faltam.map(function (k) { return TIPOS[k]; }).join(' e ') + '</b>.' : ''));
+    // 4) zona fora do lugar
+    var foraZona = met.filter(function (z) { return z.zona && ((z.obj === 'seg' && z.zona >= 3) || (z.obj === 'com' && z.zona <= 2)); });
+    if (foraZona.length) acoes.push('<b>Zona fora do lugar:</b> ' + foraZona.slice(0, 3).map(function (z) { return esc(z.nome) + ' (' + (z.obj === 'seg' ? 'seguidor' : 'comentário') + ' em Z' + z.zona + ')'; }).join('; ') +
+      '. Post de seguidor rende em Z1–Z2 (abre público); post de comentário, em Z3–Z4 (fala com quem está pronto).');
+    // 5) sem classificação
+    var semTag = met.filter(function (z) { return !z.tipo || !z.zona; });
+    if (semTag.length) acoes.push(n0(semTag.length) + (semTag.length === 1 ? ' post não deixa claro' : ' posts não deixam claro') + ' o tipo de copy ou a zona pelo texto. Para o painel classificar certo, ponha no nome do anúncio as etiquetas <b>[Case]</b>, <b>[Passos]</b> ou <b>[Verdade]</b> e <b>Z1</b>–<b>Z4</b> (e <b>[Comentar]</b> quando o post pede comentário).');
+    var cardAcoes = '<section class="card"><div class="chart-head"><span class="label"><span class="ms" aria-hidden="true">explore</span>O que fazer agora</span><div class="legend"><span>método de copy · ' + (S.ret.tudo ? 'desde jun/26' : esc(P().per)) + '</span></div></div>' +
+      '<ul class="gx-ins gx-acoes">' + acoes.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></section>';
+    // pauta sugerida: o que falta na esteira primeiro, depois o tipo não testado
+    var sug = [], usado = {};
+    var melhor = function (obj) { var t = tiposR.filter(function (x) { return PAUTA[obj][x.k]; })[0]; return t ? t.k : null; };
+    var add = function (obj, tipo, zona, porque) { if (sug.length >= 3 || usado[obj + tipo]) return; usado[obj + tipo] = 1; sug.push({ obj: obj, tipo: tipo, zona: zona, porque: porque, g: PAUTA[obj][tipo] }); };
+    if (comOk.length < 1) add('com', faltam.indexOf('case') >= 0 || !melhor('com') ? 'case' : melhor('com'), 3, 'falta post de comentário validado');
+    if (segOk.length < 2) add('seg', melhor('seg') || 'verdade', 1, segOk.length ? 'falta mais um post de seguidor validado' : 'falta post de seguidor validado');
+    faltam.forEach(function (k) { add(comOk.length < 2 ? 'com' : 'seg', k, k === 'verdade' ? 4 : comOk.length < 2 ? 3 : 2, TIPOS[k] + ' ainda não foi testado'); });
+    if (sug.length < 3) add('com', 'verdade', 4, 'fala com quem já se frustrou com outro contador (Z4)');
+    if (sug.length < 3) add('seg', 'passos', 2, 'passo a passo para quem tem o problema e não sabe se é com ele (Z2)');
+    var pauta = cartao('edit_note', 'Próximos posts sugeridos', '<span>modelos: troque pelos números reais</span>', '<div class="gx-pauta">' + sug.map(function (s) {
+      return '<div class="gx-pt"><span class="gx-tags"><span class="gx-tag o">' + (s.obj === 'seg' ? 'Seguidor' : 'Comentário') + '</span><span class="gx-tag">Z' + s.zona + '</span><span class="gx-tag">' + TIPOS[s.tipo] + '</span></span>' +
+        '<p class="g">"' + esc(s.g[0]) + '"</p><p class="c"><b>CTA:</b> ' + esc(s.g[1]) + '</p><small>Por quê: ' + esc(s.porque) + '. Valida se custar menos de ' + money(METODO[s.obj]) + ' por ' + (s.obj === 'seg' ? 'seguidor' : 'comentário') + '.</small></div>';
+    }).join('') + '</div>' +
+      '<details class="gx-chk"><summary>Checklist antes de publicar</summary><ul><li>O problema serve para um só tipo de pessoa (dono de pet shop), não para "qualquer empresário"?</li><li>Usa as palavras do dono de pet shop, não as do contador?</li><li>O argumento bate com a zona (Z1 nomeia o problema, Z2 faz se identificar, Z3 mostra caminho e prova, Z4 explica por que o resto falhou)?</li><li>O CTA bate com o objetivo: "me segue" ou "comenta X"?</li><li>Em Z3 e Z4: deixou claro o prazo e o custo de continuar como está?</li></ul></details>');
+    // cada post pelo método
+    var rows = !met.length ? '<p class="gx-vazio">Nenhum post de seguidor ou de comentário ' + (S.ret.tudo ? 'desde junho' : P().nas) + '.</p>' : '<div class="gx-li">' + met.map(function (z) {
+      var s = ST[z.st], img = z.img ? '<img class="im" src="' + esc(z.img) + '" alt="" loading="lazy">' : '<span class="im"></span>';
+      var custo = z.custo != null ? money(z.custo) + (z.obj === 'seg' ? '*' : '') : '—';
+      return '<div class="gx-lr gx-mt">' + img + '<div class="t"><b title="' + esc(z.nome) + '">' + esc(z.nome) + '</b>' + etiquetas(z) +
+        '<small>' + esc(z.campNome) + ' · ' + m0(z.gasto) + (z.obj === 'com' ? ' · ' + n0(z.comentarios) + ' comentários' : ' · ' + n0(z.cliques) + ' visitas ao perfil') + '</small>' +
+        '<small class="gx-px">' + proximoPasso(z) + '</small></div>' +
+        '<div class="m">' + pill(s[0], s[1]) + '<b>' + custo + '</b>por ' + (z.obj === 'seg' ? 'seguidor' : 'comentário') + ' · meta ' + money(z.meta) + '</div></div>';
+    }).join('') + '</div>';
+    var lst = cartao('fact_check', 'Cada post pelo método', '<span>' + met.length + (met.length === 1 ? ' post' : ' posts') + '</span>', rows +
+      '<p class="gx-nota">* O Meta não informa quais seguidores vieram de cada anúncio: o custo por seguidor do post é estimado pelas visitas ao perfil que ele gerou × ' +
+      (F && F.taxa != null ? pctL(F.taxa) : 'a taxa') + ' (seguidores novos ÷ visitas ao perfil da conta' + (F ? ', ' + F.dias + (F.dias === 1 ? ' dia' : ' dias') + ' com seguidor medido' : '') + '). Como o ganho inclui seguidores orgânicos, a estimativa é otimista. ' +
+      'Objetivo, zona e tipo de copy vêm do nome e da legenda do post; as etiquetas no nome do anúncio têm prioridade. Um post só é julgado depois de investir 10× a meta (' + m0(METODO.seg * METODO.fator) + ' para seguidor, ' + m0(METODO.com * METODO.fator) + ' para comentário).' +
+      (fora ? ' ' + n0(fora) + (fora === 1 ? ' anúncio de lead ou venda fica' : ' anúncios de lead ou venda ficam') + ' fora: eles são julgados pelo custo por lead, acima.' : '') + '</p>');
+    return head + '<div class="gx-pilha">' + cardAcoes + pauta + lst + '</div>';
+  }
+
   function retencaoHtml() {
     var J = janelas(), A = S.ret.tudo ? S.ads.tudo : S.ads[J.c0];
     if (S.ret.tudo) carregarAdsTudo();
-    var seg = function (k, v, t) { return '<button type="button" class="' + (S.ret[k] === v ? 'on' : '') + '" data-ret="' + k + '" data-v="' + v + '" aria-pressed="' + (S.ret[k] === v) + '">' + t + '</button>'; };
-    var head = '<h3 class="gx-h">Retenção dos vídeos</h3><div class="gx-segs"><div class="gx-seg">' + seg('tudo', false, esc(P().per)) + seg('tudo', true, 'Tudo desde jun/26') + '</div>';
+    var seg = segRet;
+    var head = '<h3 class="gx-h">Retenção dos vídeos</h3><div class="gx-segs">';
     if (!A) return head + '</div><div class="skel" style="height:260px"></div>';
     if (!A.ok) return head + '</div><div class="card"><p class="gx-vazio">Não consegui ler os anúncios no Meta (' + esc(A.error) + ').</p></div>';
     var todos = conteudos(A.anuncios), camps = {};
@@ -1112,7 +1291,7 @@
           '<p>' + esc(m.legenda || 'Sem legenda') + '</p><small class="d">' + ddmm(m.data) + (O.semMetricas ? ' · ' + n0(m.comentarios) + ' coment.' : ' · ' + n0(m.salvos) + ' salv. · ' + n0(m.compart) + ' compart.') + '</small></div></a>';
       }).join('') + '</div>' + (O.semMetricas ? '<p class="gx-nota">O token do Meta não lê alcance, salvamentos e compartilhamentos dos posts; a grade usa curtidas.</p>' : '');
     return {
-      html: T + dest + retencaoHtml() + cartao('ads_click', 'Todos os anúncios', '<span>por leads, ' + P().per + '</span>', lista + (temSite ? '' : '<p class="gx-nota">MQL por anúncio aparece quando a UTM do lead traz o id do anúncio.</p>')) +
+      html: T + dest + direcaoHtml() + retencaoHtml() + cartao('ads_click', 'Todos os anúncios', '<span>por leads, ' + P().per + '</span>', lista + (temSite ? '' : '<p class="gx-nota">MQL por anúncio aparece quando a UTM do lead traz o id do anúncio.</p>')) +
         '<h3 class="gx-h">Posts do Instagram</h3>' + cartao('photo_library', 'Publicados no período', '<span>' + (O.semMetricas ? 'por curtidas' : 'por alcance') + '</span>', grade),
       draw: function () {},
     };

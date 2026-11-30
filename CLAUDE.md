@@ -338,6 +338,28 @@
   mais perde, melhor hook/hold com ≥ 1.000 impressões (`RET_MIN`; abaixo = "amostra pequena", fica no fim ao ordenar por taxa),
   campanha com hook ≥ média e hold ≤ 60% da média ("compra a parada, não a atenção"), concentração ≥ 40% do investimento e
   conteúdos com < 10% do investimento do maior e hook ou hold ≥ 1,2× a média ("vale testar com orçamento próprio").
+- **Tela Conteúdo · Direcionamento de conteúdo** (pedido do dono, 2026-11-30: usar no painel o método da skill
+  `marketing-copy-instagram`, em `~/.claude/skills/`). Fica acima da Retenção e o botão de período vale para as duas (`direcaoHtml`).
+  - **Objetivo de cada post** (`classifica`): Comentário, se o texto pede comentário ("comenta X"); Seguidor, se está na campanha de
+    Seguidores ou pede "me segue"; o resto (lead e venda) fica fora, porque é julgado pelo CPL.
+  - **Metas** (`METODO`): R$ 1,50 por seguidor e R$ 3,50 por comentário. Um post só é julgado depois de investir 10× a meta.
+    Status: Validou, Não validou, Promissor ou Pouco dado.
+  - **Custo por seguidor do post é estimado**, porque o Meta não atribui seguidor a anúncio. A conta é: visitas ao perfil do post ×
+    (seguidores novos ÷ visitas ao perfil da conta, nos dias com `followers` medido no meta-trafego), limitado a 1. Como o ganho
+    inclui orgânico, a estimativa é otimista.
+  - **Tipo de copy** (Case / Passos / Verdade inconveniente) e **zona** (Z1–Z4) saem do nome do anúncio + legenda do post (`texto`
+    da API). Etiquetas no nome do anúncio têm prioridade: `[Seguir]`/`[Comentar]`, `[Case]`/`[Passos]`/`[Verdade]`, `Z1`–`Z4`.
+  - **"O que fazer agora"** mostra:
+    - a esteira: ≥ 2 posts de seguidor validados e 1–2 de comentário;
+    - o custo por seguidor da conta e quantas visitas viram seguidor;
+    - o tipo de copy que mais rende e o que ainda não foi testado;
+    - os posts com zona fora do lugar (seguidor em Z3–Z4, comentário em Z1–Z2);
+    - os posts sem tipo ou zona reconhecidos.
+  - **"Próximos posts sugeridos"** traz até 3 modelos do nicho pet (`PAUTA`), escolhidos pelo que falta na esteira e pelo tipo não
+    testado, e o checklist antes de publicar.
+  - **"Cada post pelo método"** mostra, por post: objetivo, zona, tipo, custo contra a meta, status e próximo passo. "Prende e não
+    segura" = hook ≥ média e hold ≤ 60% da média.
+  - Se a skill mudar (metas, tipos, zonas), atualize `METODO`, `RX`, `PAUTA` e este trecho.
 - Ainda não medido (aparece como "não medido"): vendedor, motivos de perda/desqualificação, tempo até o 1º
   contato, nutrição.
 
