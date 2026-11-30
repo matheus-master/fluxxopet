@@ -483,6 +483,18 @@
 .gx-chk{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-2)}
 .gx-chk summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .gx-chk ul{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:5px;line-height:1.45}
+.gx-pauta1{display:flex;flex-direction:column}
+.gx-pauta1 .gx-pt+.gx-pt{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.gx-pauta1 .gx-pt p.g{font-size:.9rem}
+.gx-lr.gx-cv{grid-template-columns:auto minmax(0,1fr) auto;align-items:start}
+.gx-nums{display:flex;gap:14px;align-items:flex-start}
+.gx-nums .m{min-width:44px}
+.gx-nums .m.gx-cu{min-width:108px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.gx-nums .m .sz-pill{height:22px;padding:0 9px;font-size:.72rem} .gx-nums .m .sz-pill .ms{display:none}
+.gx-mais{margin-top:4px;border-top:1px solid var(--line)}
+.gx-mais summary{cursor:pointer;font-size:.84rem;font-weight:600;color:var(--accent);padding:10px 0 4px}
+.gx-mais[open] summary{padding-bottom:8px}
+@media (max-width:640px){ .gx-lr.gx-cv{grid-template-columns:auto minmax(0,1fr)} .gx-nums{grid-column:2;gap:16px} .gx-nums .m{text-align:left} .gx-nums .m.gx-cu{align-items:flex-start;min-width:0} }
 @media (max-width:640px){ .gx-lr.gx-mt{grid-template-columns:auto minmax(0,1fr)} .gx-lr.gx-mt .m{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:4px 8px;text-align:left;white-space:normal} .gx-lr.gx-mt .m b{display:inline;order:-1} .gx-lr.gx-mt .m .sz-pill{order:-2;align-self:center} }
 .gx-rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .gx-rk dt{font-size:.72rem;color:var(--ink-2)} .gx-rk dd{font-size:1.02rem;font-weight:600;margin-top:2px;white-space:nowrap}
@@ -1015,41 +1027,6 @@
     t.hook = div(t.v3s, t.impr); t.hold = div(t.p75, t.v3s); t.r25 = div(t.p25, t.v3s); t.r50 = div(t.p50, t.v3s); t.r100 = div(t.p100, t.v3s); t.tm = div(t.tm, t.impr);
     return t;
   }
-  // mini curva: de cada 100 que ficaram 3 s, quantos chegam a 25/50/75/100%
-  function curvaRet(z) {
-    return '<span class="gx-curva" aria-label="Chegaram a 25%: ' + pctL(z.r25) + ', 50%: ' + pctL(z.r50) + ', 75%: ' + pctL(z.hold) + ', 100%: ' + pctL(z.r100) + ' de quem ficou 3 s">' +
-      [[1, '3 s'], [z.r25, '25%'], [z.r50, '50%'], [z.hold, '75%'], [z.r100, '100%']].map(function (p, i) {
-        return '<i class="' + (i === 3 ? 'h' : '') + '" style="height:' + Math.max(4, Math.round((p[0] || 0) * 100)) + '%" title="' + p[1] + ': ' + pctL(p[0]) + '"></i>';
-      }).join('') + '</span>';
-  }
-  function insightsRet(lista, t) {
-    var out = [], firmes = lista.filter(function (z) { return !z.pouco; });
-    var pct100 = function (v) { return ok(v) ? Math.round(v * 100) : '—'; };
-    // 1) onde perde
-    var passos = [['os 3 primeiros segundos', '25% do vídeo', t.r25], ['25%', '50%', div(t.r50, t.r25)], ['50%', '75%', div(t.hold, t.r50)], ['75%', 'o fim', div(t.r100, t.hold)]];
-    var pior = passos.filter(function (p) { return ok(p[2]); }).sort(function (a, b) { return a[2] - b[2]; })[0];
-    out.push('De cada 100 pessoas que param no vídeo, <b>' + pct100(t.r25) + ' chegam a 25%</b> e <b>' + pct100(t.hold) + ' a 75%</b>' + (ok(t.tm) ? '; em média assistem ' + dec1.format(t.tm) + ' s' : '') + '.' +
-      (pior ? ' A maior perda é entre ' + pior[0] + ' e ' + pior[1] + ': <b class="t-bad">' + Math.round((1 - pior[2]) * 100) + '% saem ali</b>.' : ''));
-    // 2) melhores (amostra firme)
-    var mHook = firmes.slice().sort(function (a, b) { return b.hook - a.hook; })[0], mHold = firmes.slice().sort(function (a, b) { return b.hold - a.hold; })[0];
-    if (mHook) out.push('Mais prende no início: <b>' + esc(mHook.nome) + '</b> (' + pctL(mHook.hook) + ' de hook, ' + esc(mHook.campNome) + ').' +
-      (mHold && mHold !== mHook ? ' Mais segura até 75%: <b>' + esc(mHold.nome) + '</b> (' + pctL(mHold.hold) + ' de hold, ' + esc(mHold.campNome) + ').' : ''));
-    // 3) campanha que para, mas não segura
-    var porC = {}; lista.forEach(function (z) { (porC[z.camp] = porC[z.camp] || []).push(z); });
-    Object.keys(porC).forEach(function (c) {
-      var s = somaRet(porC[c]);
-      if (s.impr >= RET_MIN && ok(s.hook) && ok(s.hold) && s.hook >= t.hook && s.hold <= t.hold * 0.6)
-        out.push('<b>' + esc(porC[c][0].campNome) + '</b> prende mais que a média (' + pctL(s.hook) + ' de hook) e segura bem menos (' + pctL(s.hold) + ' de hold): <b class="t-bad">compra a parada, não a atenção</b>.');
-    });
-    // 4) concentração do investimento
-    var top = lista.slice().sort(function (a, b) { return b.gasto - a.gasto; })[0];
-    if (top && t.gasto && top.gasto / t.gasto >= 0.4) out.push('<b>' + esc(top.nome) + '</b> levou ' + Math.round(top.gasto / t.gasto * 100) + '% do investimento em vídeo.');
-    // 5) promissores sem verba
-    var teste = lista.filter(function (z) { return z.impr >= 200 && top && z.gasto < top.gasto * 0.1 && ((ok(z.hook) && z.hook >= t.hook * 1.2) || (ok(z.hold) && z.hold >= t.hold * 1.2)); })
-      .sort(function (a, b) { return (b.hook + b.hold) - (a.hook + a.hold); }).slice(0, 4);
-    if (teste.length) out.push('Deram sinal bom com pouca verba, <b>vale testar com orçamento próprio</b>: ' + teste.map(function (z) { return esc(z.nome) + ' (hook ' + pctL(z.hook) + ', hold ' + pctL(z.hold) + ')'; }).join('; ') + '.');
-    return out;
-  }
   function segRet(k, v, t) { return '<button type="button" class="' + (S.ret[k] === v ? 'on' : '') + '" data-ret="' + k + '" data-v="' + v + '" aria-pressed="' + (S.ret[k] === v) + '">' + t + '</button>'; }
 
   /* ── direcionamento de conteúdo (tela Conteúdo): método da skill "marketing-copy-instagram" ──────────────
@@ -1116,8 +1093,7 @@
   }
   function etiquetas(z) {
     return '<span class="gx-tags"><span class="gx-tag o">' + (z.obj === 'seg' ? 'Seguidor' : 'Comentário') + '</span>' +
-      '<span class="gx-tag' + (z.zona ? '' : ' q') + '">' + (z.zona ? 'Z' + z.zona : 'Zona ?') + '</span>' +
-      '<span class="gx-tag' + (z.tipo ? '' : ' q') + '">' + (z.tipo ? TIPOS[z.tipo] : 'Tipo ?') + '</span></span>';
+      (z.zona ? '<span class="gx-tag">Z' + z.zona + '</span>' : '') + (z.tipo ? '<span class="gx-tag">' + TIPOS[z.tipo] + '</span>' : '') + '</span>';
   }
   // modelos de pauta (nicho: contabilidade para pet shop). Ganchos são modelos: trocar pelos números reais.
   var PAUTA = {
@@ -1128,141 +1104,98 @@
       passos: ['3 sinais de que o seu pet shop está pagando imposto em dobro', 'Me segue para não pagar imposto a mais', 2],
       verdade: ['Pet shop, seu contador não te contou: ração, remédio e banho e tosa não pagam o mesmo imposto', 'Me segue para entender o imposto do seu pet shop', 1] },
   };
-  function direcaoHtml() {
+  // tela Conteúdo enxuta (pedido do dono, 2026-11-30: "é muita informação, quem vê se perde"). Três blocos:
+  // 1) O que fazer agora (até 3 recados) 2) Próximos posts + Até onde as pessoas assistem 3) uma lista só de conteúdos
+  // (hook, hold, status pelo método e custo). Explicações ficam no "i" dos títulos.
+  function conteudoMetodoHtml() {
     var J = janelas(), A = S.ret.tudo ? S.ads.tudo : S.ads[J.c0], M = S.ret.tudo ? S.meta : S.camp[J.c0];
     if (S.ret.tudo) carregarAdsTudo();
-    var head = '<h3 class="gx-h">Direcionamento de conteúdo</h3><div class="gx-segs"><div class="gx-seg">' + segRet('tudo', false, esc(P().per)) + segRet('tudo', true, 'Tudo desde jun/26') + '</div></div>';
-    if (!A) return head + '<div class="skel" style="height:220px"></div>';
+    var per = S.ret.tudo ? 'desde jun/26' : P().per;
+    var head = '<div class="gx-segs"><div class="gx-seg"><span>Período:</span>' + segRet('tudo', false, esc(P().per)) + segRet('tudo', true, 'Tudo desde jun/26') + '</div></div>';
+    if (!A) return head + '<div class="skel" style="height:320px"></div>';
     if (!A.ok) return head + '<div class="card"><p class="gx-vazio">Não consegui ler os anúncios no Meta (' + esc(A.error) + ').</p></div>';
     var ini = S.ret.tudo ? INICIO.meta : J.c0, fim = S.ret.tudo ? HOJE : J.c1, F = taxaSeguidor(M, ini, fim);
-    var todos = agrupar(A.anuncios), mv = somaRet(todos.filter(function (z) { return z.v3s > 0; }));
+    var todos = agrupar(A.anuncios), vids = todos.filter(function (z) { return z.v3s > 0; }), mv = somaRet(vids);
     todos.forEach(function (z) { avalia(z, F, mv); });
-    var met = todos.filter(function (z) { return z.st !== 'fora'; }).sort(function (a, b) { return b.gasto - a.gasto; });
-    var fora = todos.length - met.length, segs = met.filter(function (z) { return z.obj === 'seg'; }), coms = met.filter(function (z) { return z.obj === 'com'; });
-    var segOk = segs.filter(function (z) { return z.st === 'ok'; }), comOk = coms.filter(function (z) { return z.st === 'ok'; });
-    var nomes = function (l) { return l.slice(0, 3).map(function (z) { return '<b>' + esc(z.nome) + '</b>'; }).join(', ') + (l.length > 3 ? ' e mais ' + (l.length - 3) : ''); };
-    var acoes = [];
-    // 1) a esteira: 2 de seguidor + 1–2 de comentário validados
-    var prom = function (l) { return l.filter(function (z) { return z.st === 'promissor'; }); };
-    acoes.push((segOk.length >= 2 ? pill('good', 'Ok') : pill('bad', 'Falta')) + ' <b>Posts de seguidor validados: ' + segOk.length + ' de 2.</b> ' +
-      (segOk.length ? 'Validaram: ' + nomes(segOk) + '. ' : '') +
-      (segOk.length >= 2 ? 'Mantenha a verba neles e teste um novo por semana para não depender de um só.' :
-        prom(segs).length ? 'Mais perto de validar: ' + nomes(prom(segs)) + '; deixe chegar a ' + m0(METODO.seg * METODO.fator) + ' de investimento.' :
-        'Crie posts de seguidor em Z1 ou Z2 com o pedido "me segue" no fim.'));
-    acoes.push((comOk.length >= 1 ? pill('good', 'Ok') : pill('bad', 'Falta')) + ' <b>Posts de comentário validados: ' + comOk.length + ' de 1–2.</b> ' +
-      (!coms.length ? 'Nenhum post no período pede comentário. Sem eles não há conversa no DM: crie 1–2 posts de compradores em Z3 ou Z4 com "Comenta X que eu te mando…" e meta de ' + money(METODO.com) + ' por comentário.' :
-        comOk.length ? 'Validaram: ' + nomes(comOk) + '. Responda no DM no mesmo dia: é ali que vira venda.' :
-        'Pedem comentário, mas ainda não validaram: ' + nomes(coms) + '.'));
-    // 2) custo por seguidor da conta
-    if (F && F.cpf != null) acoes.push((F.cpf < METODO.seg ? pill('good', 'Na meta') : pill('bad', 'Acima')) + ' <b>Custo por seguidor da conta: ' + money(F.cpf) + '</b> (meta ' + money(METODO.seg) + '). ' +
-      n0(F.seg) + ' seguidores novos para ' + n0(F.vis) + ' visitas ao perfil: <b>' + pctL(F.taxa) + ' das visitas viram seguidor</b>' + (F.taxa != null && F.taxa < 0.15 ? '; a bio e os primeiros posts do perfil estão segurando pouco quem chega' : '') + '.');
-    // 3) tipo de copy que mais rende e o que falta testar
+    var met = todos.filter(function (z) { return z.st !== 'fora'; });
+    var segOk = met.filter(function (z) { return z.obj === 'seg' && z.st === 'ok'; }), coms = met.filter(function (z) { return z.obj === 'com'; }),
+      comOk = coms.filter(function (z) { return z.st === 'ok'; });
+
+    // 1) até 3 recados: esteira de seguidor, esteira de comentário e a ação mais importante
+    var rec = [];
+    rec.push((segOk.length >= 2 ? pill('good', 'Ok') : pill('bad', 'Falta')) + ' <b>Seguidor: ' + segOk.length + ' de 2 posts validados</b>' +
+      (F && F.cpf != null ? ' · ' + money(F.cpf) + ' por seguidor na conta (meta ' + money(METODO.seg) + ')' : '') + '.');
+    rec.push((comOk.length >= 1 ? pill('good', 'Ok') : pill('bad', 'Falta')) + ' <b>Comentário: ' + comOk.length + ' de 1–2 posts validados</b>' +
+      (!coms.length ? '. Nenhum post pede comentário: crie 1–2 em Z3 ou Z4 com "Comenta X que eu te mando…".' : comOk.length ? '. Responda no direct no mesmo dia.' : '.'));
+    var prom = met.filter(function (z) { return z.st === 'promissor'; }).sort(function (a, b) { return a.custo / a.meta - b.custo / b.meta; })[0];
+    var queda = !vids.length ? null : [['os 3 primeiros segundos', '25% do vídeo', mv.r25], ['25%', '50%', div(mv.r50, mv.r25)], ['50%', '75%', div(mv.hold, mv.r50)], ['75%', 'o fim', div(mv.r100, mv.hold)]]
+      .filter(function (p) { return ok(p[2]); }).sort(function (a, b) { return a[2] - b[2]; })[0];
+    if (prom) rec.push(pill('good', 'Escalar') + ' <b>' + esc(prom.nome) + '</b> está em ' + money(prom.custo) + ' por ' + (prom.obj === 'seg' ? 'seguidor' : 'comentário') +
+      ' com pouca verba: dê orçamento até ' + m0(prom.minGasto) + ' para confirmar.');
+    else if (queda && queda[2] < 0.6) rec.push(pill('bad', 'Vídeos') + ' Perdem <b>' + Math.round((1 - queda[2]) * 100) + '% das pessoas entre ' + queda[0] + ' e ' + queda[1] + '</b>: reforce esse trecho antes de trocar o gancho.');
+    var cardRec = '<section class="card"><div class="chart-head"><span class="label"><span class="ms" aria-hidden="true">explore</span>O que fazer agora' +
+      hint('Método de copy: a esteira precisa de 2 posts de seguidor (meta R$ 1,50 por seguidor) e 1–2 de comentário (meta R$ 3,50 por comentário) validados. Um post só é julgado depois de investir 10× a meta.') +
+      '</span><div class="legend"><span>' + esc(per) + '</span></div></div><ul class="gx-ins gx-acoes">' + rec.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></section>';
+
+    // 2a) próximos posts: o que falta na esteira primeiro, depois o tipo de copy não testado
     var porTipo = {};
     met.filter(function (z) { return z.tipo && z.res != null && z.gasto >= z.minGasto; }).forEach(function (z) {
-      var p = porTipo[z.tipo] || (porTipo[z.tipo] = { g: 0, r: 0 }); p.g += z.gasto / z.meta; p.r += z.res;   // custo relativo à meta
+      var p = porTipo[z.tipo] || (porTipo[z.tipo] = { g: 0, r: 0 }); p.g += z.gasto / z.meta; p.r += z.res;
     });
     var tiposR = Object.keys(porTipo).map(function (k) { return { k: k, idx: porTipo[k].r ? porTipo[k].g / porTipo[k].r : Infinity }; }).sort(function (a, b) { return a.idx - b.idx; });
     var faltam = Object.keys(TIPOS).filter(function (k) { return !met.some(function (z) { return z.tipo === k; }); });
-    if (tiposR.length) acoes.push('<b>Tipo de copy que mais rende: ' + TIPOS[tiposR[0].k] + '</b> (' + (isFinite(tiposR[0].idx) ? 'custo em ' + Math.round(tiposR[0].idx * 100) + '% da meta' : 'sem resultado') + ')' +
-      (tiposR.length > 1 ? '; pior: ' + TIPOS[tiposR[tiposR.length - 1].k] + '.' : '.') + (faltam.length ? ' Ainda não testado: <b>' + faltam.map(function (k) { return TIPOS[k]; }).join(' e ') + '</b>.' : ''));
-    else if (faltam.length < 3) acoes.push('Nenhum tipo de copy tem investimento suficiente para comparar ainda.' + (faltam.length ? ' Ainda não testado: <b>' + faltam.map(function (k) { return TIPOS[k]; }).join(' e ') + '</b>.' : ''));
-    // 4) zona fora do lugar
-    var foraZona = met.filter(function (z) { return z.zona && ((z.obj === 'seg' && z.zona >= 3) || (z.obj === 'com' && z.zona <= 2)); });
-    if (foraZona.length) acoes.push('<b>Zona fora do lugar:</b> ' + foraZona.slice(0, 3).map(function (z) { return esc(z.nome) + ' (' + (z.obj === 'seg' ? 'seguidor' : 'comentário') + ' em Z' + z.zona + ')'; }).join('; ') +
-      '. Post de seguidor rende em Z1–Z2 (abre público); post de comentário, em Z3–Z4 (fala com quem está pronto).');
-    // 5) sem classificação
-    var semTag = met.filter(function (z) { return !z.tipo || !z.zona; });
-    if (semTag.length) acoes.push(n0(semTag.length) + (semTag.length === 1 ? ' post não deixa claro' : ' posts não deixam claro') + ' o tipo de copy ou a zona pelo texto. Para o painel classificar certo, ponha no nome do anúncio as etiquetas <b>[Case]</b>, <b>[Passos]</b> ou <b>[Verdade]</b> e <b>Z1</b>–<b>Z4</b> (e <b>[Comentar]</b> quando o post pede comentário).');
-    var cardAcoes = '<section class="card"><div class="chart-head"><span class="label"><span class="ms" aria-hidden="true">explore</span>O que fazer agora</span><div class="legend"><span>método de copy · ' + (S.ret.tudo ? 'desde jun/26' : esc(P().per)) + '</span></div></div>' +
-      '<ul class="gx-ins gx-acoes">' + acoes.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></section>';
-    // pauta sugerida: o que falta na esteira primeiro, depois o tipo não testado
-    var sug = [], usado = {};
-    var melhor = function (obj) { var t = tiposR.filter(function (x) { return PAUTA[obj][x.k]; })[0]; return t ? t.k : null; };
-    // a zona vem do próprio modelo (PAUTA[obj][tipo][2]); o argumento zona fica só como reserva
-    var add = function (obj, tipo, zona, porque) { if (sug.length >= 3 || usado[obj + tipo]) return; usado[obj + tipo] = 1; sug.push({ obj: obj, tipo: tipo, zona: PAUTA[obj][tipo][2] || zona, porque: porque, g: PAUTA[obj][tipo] }); };
-    if (comOk.length < 1) add('com', faltam.indexOf('case') >= 0 || !melhor('com') ? 'case' : melhor('com'), 3, 'falta post de comentário validado');
-    if (segOk.length < 2) add('seg', melhor('seg') || 'verdade', 1, segOk.length ? 'falta mais um post de seguidor validado' : 'falta post de seguidor validado');
-    faltam.forEach(function (k) { add(comOk.length < 2 ? 'com' : 'seg', k, k === 'verdade' ? 4 : comOk.length < 2 ? 3 : 2, TIPOS[k] + ' ainda não foi testado'); });
-    if (sug.length < 3) add('com', 'verdade', 4, 'fala com quem já se frustrou com outro contador (Z4)');
-    if (sug.length < 3) add('seg', 'passos', 2, 'passo a passo para quem tem o problema e não sabe se é com ele (Z2)');
-    var pauta = cartao('edit_note', 'Próximos posts sugeridos', '<span>modelos: troque pelos números reais</span>', '<div class="gx-pauta">' + sug.map(function (s) {
-      return '<div class="gx-pt"><span class="gx-tags"><span class="gx-tag o">' + (s.obj === 'seg' ? 'Seguidor' : 'Comentário') + '</span><span class="gx-tag">Z' + s.zona + '</span><span class="gx-tag">' + TIPOS[s.tipo] + '</span></span>' +
-        '<p class="g">"' + esc(s.g[0]) + '"</p><p class="c"><b>CTA:</b> ' + esc(s.g[1]) + '</p><small>Por quê: ' + esc(s.porque) + '. Valida se custar menos de ' + money(METODO[s.obj]) + ' por ' + (s.obj === 'seg' ? 'seguidor' : 'comentário') + '.</small></div>';
-    }).join('') + '</div>' +
-      '<details class="gx-chk"><summary>Checklist antes de publicar</summary><ul><li>O problema serve para um só tipo de pessoa (dono de pet shop), não para "qualquer empresário"?</li><li>Usa as palavras do dono de pet shop, não as do contador?</li><li>O argumento bate com a zona (Z1 nomeia o problema, Z2 faz se identificar, Z3 mostra caminho e prova, Z4 explica por que o resto falhou)?</li><li>O CTA bate com o objetivo: "me segue" ou "comenta X"?</li><li>Em Z3 e Z4: deixou claro o prazo e o custo de continuar como está?</li></ul></details>');
-    // cada post pelo método
-    var rows = !met.length ? '<p class="gx-vazio">Nenhum post de seguidor ou de comentário ' + (S.ret.tudo ? 'desde junho' : P().nas) + '.</p>' : '<div class="gx-li">' + met.map(function (z) {
-      var s = ST[z.st], img = z.img ? '<img class="im" src="' + esc(z.img) + '" alt="" loading="lazy">' : '<span class="im"></span>';
-      var custo = z.custo != null ? money(z.custo) + (z.obj === 'seg' ? '*' : '') : '—';
-      return '<div class="gx-lr gx-mt">' + img + '<div class="t"><b title="' + esc(z.nome) + '">' + esc(z.nome) + '</b>' + etiquetas(z) +
-        '<small>' + esc(z.campNome) + ' · ' + m0(z.gasto) + (z.obj === 'com' ? ' · ' + n0(z.comentarios) + ' comentários' : ' · ' + n0(z.cliques) + ' visitas ao perfil') + '</small>' +
-        '<small class="gx-px">' + proximoPasso(z) + '</small></div>' +
-        '<div class="m">' + pill(s[0], s[1]) + '<b>' + custo + '</b>por ' + (z.obj === 'seg' ? 'seguidor' : 'comentário') + ' · meta ' + money(z.meta) + '</div></div>';
-    }).join('') + '</div>';
-    var lst = cartao('fact_check', 'Cada post pelo método', '<span>' + met.length + (met.length === 1 ? ' post' : ' posts') + '</span>', rows +
-      '<p class="gx-nota">* O Meta não informa quais seguidores vieram de cada anúncio: o custo por seguidor do post é estimado pelas visitas ao perfil que ele gerou × ' +
-      (F && F.taxa != null ? pctL(F.taxa) : 'a taxa') + ' (seguidores novos ÷ visitas ao perfil da conta' + (F ? ', ' + F.dias + (F.dias === 1 ? ' dia' : ' dias') + ' com seguidor medido' : '') + '). Como o ganho inclui seguidores orgânicos, a estimativa é otimista. ' +
-      'Objetivo, zona e tipo de copy vêm do nome e da legenda do post; as etiquetas no nome do anúncio têm prioridade. Um post só é julgado depois de investir 10× a meta (' + m0(METODO.seg * METODO.fator) + ' para seguidor, ' + m0(METODO.com * METODO.fator) + ' para comentário).' +
-      (fora ? ' ' + n0(fora) + (fora === 1 ? ' anúncio de lead ou venda fica' : ' anúncios de lead ou venda ficam') + ' fora: eles são julgados pelo custo por lead, acima.' : '') + '</p>');
-    return head + '<div class="gx-pilha">' + cardAcoes + pauta + lst + '</div>';
-  }
+    var sug = [], usado = {}, melhor = tiposR.length ? tiposR[0].k : null;
+    var add = function (obj, tipo) { if (sug.length >= 3 || usado[obj + tipo]) return; usado[obj + tipo] = 1; sug.push({ obj: obj, tipo: tipo, g: PAUTA[obj][tipo] }); };
+    if (comOk.length < 1) add('com', faltam.indexOf('case') >= 0 || !melhor ? 'case' : melhor);
+    if (segOk.length < 2) add('seg', melhor || 'verdade');
+    faltam.forEach(function (k) { add(comOk.length < 2 ? 'com' : 'seg', k); });
+    if (sug.length < 3) add('com', 'verdade');
+    if (sug.length < 3) add('seg', 'passos');
+    var pauta = cartao('edit_note', 'Próximos posts' + hint('Modelos do método de copy para o nicho pet: troque pelos números reais. Escolhidos pelo que falta na esteira e pelo tipo de copy que ainda não foi testado.'),
+      '<span>modelos</span>', '<div class="gx-pauta1">' + sug.map(function (s) {
+        return '<div class="gx-pt"><span class="gx-tags"><span class="gx-tag o">' + (s.obj === 'seg' ? 'Seguidor' : 'Comentário') + '</span><span class="gx-tag">Z' + s.g[2] + '</span><span class="gx-tag">' + TIPOS[s.tipo] + '</span></span>' +
+          '<p class="g">"' + esc(s.g[0]) + '"</p><p class="c">' + esc(s.g[1]) + '</p></div>';
+      }).join('') + '</div>' +
+      '<details class="gx-chk"><summary>Checklist antes de publicar</summary><ul><li>Fala com um só tipo de pessoa (dono de pet shop)?</li><li>Usa as palavras do dono de pet shop, não as do contador?</li><li>O argumento bate com a zona (Z1 nomeia o problema, Z2 faz se identificar, Z3 mostra caminho e prova, Z4 explica por que o resto falhou)?</li><li>O CTA bate com o objetivo: "me segue" ou "comenta X"?</li><li>Em Z3 e Z4: deixou claro o prazo e o custo de continuar como está?</li></ul></details>');
 
-  function retencaoHtml() {
-    var J = janelas(), A = S.ret.tudo ? S.ads.tudo : S.ads[J.c0];
-    if (S.ret.tudo) carregarAdsTudo();
-    var seg = segRet;
-    var head = '<h3 class="gx-h">Retenção dos vídeos</h3><div class="gx-segs">';
-    if (!A) return head + '</div><div class="skel" style="height:260px"></div>';
-    if (!A.ok) return head + '</div><div class="card"><p class="gx-vazio">Não consegui ler os anúncios no Meta (' + esc(A.error) + ').</p></div>';
-    var todos = conteudos(A.anuncios), camps = {};
-    todos.forEach(function (z) { camps[z.camp] = z.campNome; });
-    if (S.ret.camp !== 'todas' && !camps[S.ret.camp]) S.ret.camp = 'todas';
-    var lista = todos.filter(function (z) { return S.ret.camp === 'todas' || z.camp === S.ret.camp; });
-    head += '<div class="gx-seg">' + seg('camp', 'todas', 'Todas') + Object.keys(camps).map(function (c) { return seg('camp', c, esc(camps[c])); }).join('') + '</div>' +
-      '<div class="gx-seg"><span>Ordenar:</span>' + seg('ord', 'gasto', 'Investido') + seg('ord', 'hook', 'Hook') + seg('ord', 'hold', 'Hold') + '</div></div>';
-    if (!lista.length) return head + '<div class="card"><p class="gx-vazio">Nenhum vídeo com visualização ' + (S.ret.tudo ? 'desde junho' : P().nas) + '.</p></div>';
-    var t = somaRet(lista), ord = S.ret.ord;
-    lista.sort(function (a, b) {
-      if (ord !== 'gasto' && a.pouco !== b.pouco) return a.pouco ? 1 : -1;   // amostra pequena no fim quando ordena por taxa
-      return ((b[ord] || 0) - (a[ord] || 0)) || (b.gasto - a.gasto);
-    });
-    // insights + curva média
-    var ins = '<section class="card"><div class="chart-head"><span class="label"><span class="ms" aria-hidden="true">lightbulb</span>O que os números dizem</span><div class="legend"><span>' +
-      (S.ret.camp === 'todas' ? 'todas as campanhas' : esc(camps[S.ret.camp])) + '</span></div></div><ul class="gx-ins">' + insightsRet(lista, t).map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></section>';
-    var media = cartao('show_chart', 'Até onde as pessoas assistem', '<span>de cada 100 que ficaram 3 s</span>',
-      barrasH([{ nome: '3 primeiros segundos', v: 1 }, { nome: 'Chegaram a 25%', v: t.r25 }, { nome: 'Chegaram a 50%', v: t.r50 }, { nome: 'Chegaram a 75% (hold)', v: t.hold }, { nome: 'Assistiram até o fim', v: t.r100 }], pctL, function (it, k) { return k === 3; }) +
-      '<dl class="gx-rk"><div><dt>Hook' + hint('Visualizações de 3 s ÷ impressões: quantos param no vídeo.') + '</dt><dd>' + pctL(t.hook) + '</dd></div><div><dt>Hold' + hint('Chegaram a 75% do vídeo ÷ visualizações de 3 s.') + '</dt><dd>' + pctL(t.hold) + '</dd></div>' +
-      '<div><dt>Tempo médio</dt><dd>' + (ok(t.tm) ? dec1.format(t.tm) + ' s' : '—') + '</dd></div><div><dt>Investido</dt><dd>' + m0(t.gasto) + '</dd></div></dl>');
-    // por campanha (só com "Todas")
-    var porCamp = '';
-    if (S.ret.camp === 'todas' && Object.keys(camps).length > 1) {
-      var cs = Object.keys(camps).map(function (c) { var s = somaRet(todos.filter(function (z) { return z.camp === c; })); s.nome = camps[c]; s.n = todos.filter(function (z) { return z.camp === c; }).length; return s; }).sort(function (a, b) { return b.gasto - a.gasto; });
-      porCamp = cartao('campaign', 'Por campanha', '<span>hook · hold</span>', '<div class="gx-li">' + cs.map(function (s) {
-        return '<div class="gx-lr gx-rc"><div class="t"><b>' + esc(s.nome) + '</b><small>' + s.n + (s.n === 1 ? ' conteúdo' : ' conteúdos') + ' · ' + m0(s.gasto) + ' · ' + n0(s.impr) + ' impressões</small></div>' + curvaRet(s) +
-          '<div class="m"><b>' + pctL(s.hook) + ' · ' + pctL(s.hold) + '</b>hook · hold</div></div>';
-      }).join('') + '</div>');
-    }
-    var img = function (z) { return z.img ? '<img class="im" src="' + esc(z.img) + '" alt="" loading="lazy">' : '<span class="im"></span>'; };
-    var rows = '<div class="gx-li">' + lista.map(function (z) {
-      var info = [esc(z.campNome), m0(z.gasto), n0(z.impr) + ' impr.', z.leads ? n0(z.leads) + ' leads · ' + money(z.cpl) + ' cada' : '', 'CTR ' + pct2(z.ctr), ok(z.tm) ? dec1.format(z.tm) + ' s em média' : ''].filter(Boolean).join(' · ');
-      return '<div class="gx-lr gx-rv' + (z.pouco ? ' pouco' : '') + '">' + img(z) + '<div class="t"><b title="' + esc(z.nome) + (z.ads > 1 ? ' (' + z.ads + ' anúncios)' : '') + '">' + esc(z.nome) + '</b><small>' + info + '</small>' +
-        (z.pouco ? '<small class="gx-pouco">amostra pequena (menos de ' + n0(RET_MIN) + ' impressões)</small>' : '') + '</div>' + curvaRet(z) +
-        '<div class="m"><b>' + pctL(z.hook) + '</b>hook</div><div class="m"><b>' + pctL(z.hold) + '</b>hold</div></div>';
-    }).join('') + '</div>';
-    var lst = cartao('movie', 'Todos os conteúdos', '<span>' + lista.length + (lista.length === 1 ? ' vídeo' : ' vídeos') + ' · ' + (S.ret.tudo ? 'desde jun/26' : esc(P().per)) + '</span>', rows +
-      '<p class="gx-nota">Hook = visualizações de 3 s ÷ impressões. Hold = chegaram a 75% do vídeo ÷ visualizações de 3 s. A curva mostra, de cada 100 que ficaram 3 s, quantos chegam a 25, 50, 75 (em laranja) e 100% do vídeo. ' +
-      'Anúncios com o mesmo nome na mesma campanha são somados. O Meta não informa a duração do vídeo: 75% de um vídeo curto é mais fácil que de um longo.</p>');
-    return head + ins + (porCamp ? '<div class="gx-grid2">' + media + porCamp + '</div>' : '<div style="margin-bottom:10px">' + media + '</div>') + lst;
+    // 2b) curva média dos vídeos
+    var curva = cartao('show_chart', 'Até onde as pessoas assistem' + hint('Hook = visualizações de 3 s ÷ impressões (quantos param no vídeo). Hold = chegaram a 75% do vídeo ÷ visualizações de 3 s.'),
+      '<span>de cada 100 que ficaram 3 s</span>', !vids.length ? '<p class="gx-vazio">Nenhum vídeo no período.</p>' :
+        barrasH([{ nome: '3 primeiros segundos', v: 1 }, { nome: 'Chegaram a 25%', v: mv.r25 }, { nome: 'Chegaram a 50%', v: mv.r50 }, { nome: 'Chegaram a 75% (hold)', v: mv.hold }, { nome: 'Assistiram até o fim', v: mv.r100 }], pctL, function (it, k) { return k === 3; }) +
+        '<dl class="gx-rk"><div><dt>Hook</dt><dd>' + pctL(mv.hook) + '</dd></div><div><dt>Hold</dt><dd>' + pctL(mv.hold) + '</dd></div>' +
+        '<div><dt>Tempo médio</dt><dd>' + (ok(mv.tm) ? dec1.format(mv.tm) + ' s' : '—') + '</dd></div><div><dt>Investido</dt><dd>' + m0(mv.gasto) + '</dd></div></dl>');
+
+    // 3) uma lista só: cada conteúdo com status pelo método (ou custo por lead), hook e hold
+    var lista = todos.slice().sort(function (a, b) { return b.gasto - a.gasto; });
+    var linha = function (z) {
+      var img = z.img ? '<img class="im" src="' + esc(z.img) + '" alt="" loading="lazy">' : '<span class="im"></span>';
+      var tags = z.st !== 'fora' ? etiquetas(z) : '<span class="gx-tags"><span class="gx-tag">' + esc(z.campNome) + '</span></span>';
+      var res = z.obj === 'seg' ? n0(z.cliques) + ' visitas ao perfil' : z.obj === 'com' ? n0(z.comentarios) + ' comentários' : z.leads ? n0(z.leads) + ' leads' : '';
+      var custo = z.st === 'fora' ? (z.leads ? '<b>' + money(z.cpl) + '</b>por lead' : '<b>—</b>sem lead')
+        : pill(ST[z.st][0], ST[z.st][1]) + '<b>' + (z.custo != null ? money(z.custo) + (z.obj === 'seg' ? '*' : '') : '—') + '</b>por ' + (z.obj === 'seg' ? 'seguidor' : 'comentário');
+      return '<div class="gx-lr gx-cv">' + img + '<div class="t"><b title="' + esc(z.nome) + '">' + esc(z.nome) + '</b>' + tags +
+        '<small>' + [m0(z.gasto) + ' investidos', res].filter(Boolean).join(' · ') + '</small>' +
+        (z.st !== 'fora' && z.st !== 'semdado' ? '<small class="gx-px">' + proximoPasso(z) + '</small>' : '') + '</div>' +
+        '<div class="gx-nums"><div class="m gx-cu">' + custo + '</div><div class="m"><b>' + (z.v3s ? pctL(z.hook) : '—') + '</b>hook</div><div class="m"><b>' + (z.v3s ? pctL(z.hold) : '—') + '</b>hold</div></div></div>';
+    };
+    var N = 8, rows = !lista.length ? '<p class="gx-vazio">Nenhum anúncio com investimento ' + (S.ret.tudo ? 'desde junho' : P().nas) + '.</p>' :
+      '<div class="gx-li">' + lista.slice(0, N).map(linha).join('') + '</div>' +
+      (lista.length > N ? '<details class="gx-mais"><summary>Ver mais ' + (lista.length - N) + '</summary><div class="gx-li">' + lista.slice(N).map(linha).join('') + '</div></details>' : '');
+    var info = 'Hook = visualizações de 3 s ÷ impressões. Hold = chegaram a 75% do vídeo ÷ 3 s. ' +
+      '* Custo por seguidor estimado: o Meta não diz de qual anúncio veio cada seguidor, então usa as visitas ao perfil do post × ' + (F && F.taxa != null ? pctL(F.taxa) : 'a taxa') +
+      ' (visitas que viram seguidor na conta; inclui orgânico, então é otimista). Zona e tipo de copy vêm do nome e da legenda do post; etiquetas no nome do anúncio ([Comentar], [Case], [Passos], [Verdade], Z1–Z4) têm prioridade. ' +
+      'Anúncios de lead e venda são julgados pelo custo por lead. Anúncios com o mesmo nome na mesma campanha são somados.';
+    var cardLista = cartao('movie', 'Conteúdos' + hint(info), '<span>' + lista.length + ' · do maior investimento ao menor</span>', rows);
+    return head + cardRec + '<div class="gx-grid2 gx-top">' + pauta + curva + '</div>' + cardLista;
   }
 
   TELAS.conteudo = function (o) {
-    var J = janelas(), A = S.ads[J.c0], T = titulo('Conteúdo', 'Quais anúncios e posts funcionam, e o que repetir?');
+    var J = janelas(), A = S.ads[J.c0], T = titulo('Conteúdo', 'O que postar, o que escalar e o que refazer?');
     carregarAds();
     if (!A) return { html: T + '<div class="skel" style="height:320px"></div>', draw: function () {} };
     if (!A.ok) return { html: T + '<div class="card"><p class="gx-vazio">Não consegui ler os anúncios no Meta (' + esc(A.error) + ').</p></div>', draw: function () {} };
     var ads = A.anuncios.map(function (a) {
-      var u = o.utm[a.id] || { leads: 0, mql: 0 };
-      return Object.assign({}, a, { cpl: div(a.gasto, a.leads), hook: div(a.v3s, a.impr), hold: div(a.p75 != null ? a.p75 : a.thruplay, a.v3s), ctr: div(a.cliques, a.impr), site: u.leads, mql: u.mql });
+      return Object.assign({}, a, { cpl: div(a.gasto, a.leads), hook: div(a.v3s, a.impr), hold: div(a.p75 != null ? a.p75 : a.thruplay, a.v3s) });
     }).sort(function (a, b) { return (b.leads - a.leads) || (b.gasto - a.gasto); });
     var img = function (a, cls) { return a.img ? '<img class="' + cls + '" src="' + esc(a.img) + '" alt="" loading="lazy">' : '<span class="' + cls + '"></span>'; };
     // repetir: menor custo por lead (com pelo menos 3 leads); cortar: maior custo, ou investimento sem lead
@@ -1271,18 +1204,10 @@
     var destaque = function (a, s, t, porque) {
       return '<section class="card"><div class="gx-dest">' + img(a, 'im') + '<div>' + pill(s, t) + '<h4>' + esc(a.nome) + '<small>' + esc(porque) + '</small></h4>' +
         '<dl><div><dt>Leads</dt><dd>' + n0(a.leads) + '</dd></div><div><dt>Custo por lead</dt><dd>' + (a.cpl != null ? money(a.cpl) : '—') + '</dd></div>' +
-        '<div><dt>Prende no início' + hint('Hook rate: visualizações de 3 s ÷ impressões.') + '</dt><dd>' + (a.v3s ? pctL(a.hook) : '—') + '</dd></div>' +
-        '<div><dt>Segura até o fim' + hint('Hold rate: chegaram a 75% do vídeo ÷ visualizações de 3 s. Mostra onde o vídeo perde a pessoa.') + '</dt><dd>' + (a.v3s ? pctL(a.hold) : '—') + '</dd></div></dl></div></div></section>';
+        '<div><dt>Hook</dt><dd>' + (a.v3s ? pctL(a.hook) : '—') + '</dd></div><div><dt>Hold</dt><dd>' + (a.v3s ? pctL(a.hold) : '—') + '</dd></div></dl></div></div></section>';
     };
-    var dest = !ads.length ? '<div class="card"><p class="gx-vazio">Nenhum anúncio com investimento ' + P().nas + '.</p></div>'
-      : '<div class="gx-grid2">' + destaque(bom, 'good', 'Repetir', 'o lead mais barato do período') + (ruim ? destaque(ruim, 'bad', 'Cortar ou refazer', ruim.leads ? 'o lead mais caro do período' : 'investiu e não trouxe lead') : '') + '</div>';
-    var maxL = Math.max.apply(null, ads.map(function (a) { return a.leads; }).concat([1]));
-    var temSite = ads.some(function (a) { return a.site > 0; });
-    var lista = '<div class="gx-li">' + ads.map(function (a) {
-      var extra = [a.v3s ? 'prende ' + pctL(a.hook) + ' · segura ' + pctL(a.hold) : '', 'CTR ' + pct2(a.ctr), temSite ? n0(a.mql) + ' MQL no site' : ''].filter(Boolean).join(' · ');
-      return '<div class="gx-lr' + (a === ruim ? ' ruim' : '') + '">' + img(a, 'im') + '<div class="t"><b title="' + esc(a.nome) + '">' + esc(a.nome) + '</b><small>' + extra + '</small><div class="bar"><i style="width:' + a.leads / maxL * 100 + '%"></i></div></div>' +
-        '<div class="m"><b>' + n0(a.leads) + ' leads</b>' + (a.cpl != null ? money(a.cpl) + ' cada' : m0(a.gasto) + ' sem lead') + '</div></div>';
-    }).join('') + '</div>';
+    var dest = !ads.length ? '' : '<div class="gx-grid2">' + destaque(bom, 'good', 'Repetir', 'o lead mais barato ' + P().nas) +
+      (ruim ? destaque(ruim, 'bad', 'Cortar ou refazer', ruim.leads ? 'o lead mais caro ' + P().nas : 'investiu e não trouxe lead') : '') + '</div>';
     var O = A.organicos || { ok: false, error: 'sem resposta' }, posts = O.ok ? O.itens.slice() : [];
     var nota = function (m) { return m.alcance != null ? m.alcance : m.curtidas; };
     posts.sort(function (a, b) { return nota(b) - nota(a); });
@@ -1292,10 +1217,10 @@
           '<div class="img"' + (m.img ? ' style="background-image:url(\'' + esc(m.img).replace(/'/g, '%27') + '\')"' : '') + '></div><div class="c">' +
           '<b>' + (O.semMetricas ? n0(m.curtidas) + '<small>curtidas</small>' : n0(m.alcance) + '<small>alcance</small>') + '</b>' +
           '<p>' + esc(m.legenda || 'Sem legenda') + '</p><small class="d">' + ddmm(m.data) + (O.semMetricas ? ' · ' + n0(m.comentarios) + ' coment.' : ' · ' + n0(m.salvos) + ' salv. · ' + n0(m.compart) + ' compart.') + '</small></div></a>';
-      }).join('') + '</div>' + (O.semMetricas ? '<p class="gx-nota">O token do Meta não lê alcance, salvamentos e compartilhamentos dos posts; a grade usa curtidas.</p>' : '');
+      }).join('') + '</div>';
     return {
-      html: T + dest + direcaoHtml() + retencaoHtml() + cartao('ads_click', 'Todos os anúncios', '<span>por leads, ' + P().per + '</span>', lista + (temSite ? '' : '<p class="gx-nota">MQL por anúncio aparece quando a UTM do lead traz o id do anúncio.</p>')) +
-        '<h3 class="gx-h">Posts do Instagram</h3>' + cartao('photo_library', 'Publicados no período', '<span>' + (O.semMetricas ? 'por curtidas' : 'por alcance') + '</span>', grade),
+      html: T + dest + '<h3 class="gx-h">Direcionamento</h3>' + conteudoMetodoHtml() +
+        '<h3 class="gx-h">Posts do Instagram</h3>' + cartao('photo_library', 'Publicados ' + P().nas + (O.semMetricas ? hint('O token do Meta não lê alcance, salvamentos e compartilhamentos dos posts; a grade usa curtidas.') : ''), '<span>' + (O.semMetricas ? 'por curtidas' : 'por alcance') + '</span>', grade),
       draw: function () {},
     };
   };
