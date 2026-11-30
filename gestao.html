@@ -1121,12 +1121,12 @@
   }
   // modelos de pauta (nicho: contabilidade para pet shop). Ganchos são modelos: trocar pelos números reais.
   var PAUTA = {
-    com: { case: ['Como um pet shop que fatura R$ 100 mil por mês parou de pagar imposto a mais no Simples', 'Comenta DIAGNÓSTICO que eu te mando como saber se é o seu caso'],
-      passos: ['O caminho para o pet shop recuperar o imposto pago a mais nos últimos 5 anos', 'Comenta RECUPERAR que eu te explico o primeiro passo no direct'],
-      verdade: ['Já trocou de contador e continua pagando a mesma coisa? O problema não é o contador, é a classificação dos seus produtos', 'Comenta GUIA que eu te mostro onde olhar na sua'] },
-    seg: { case: ['O que mudou no imposto de um pet shop quando a ração e o remédio foram separados na nota', 'Me segue para ver os próximos casos'],
-      passos: ['3 sinais de que o seu pet shop está pagando imposto em dobro', 'Me segue para não pagar imposto a mais'],
-      verdade: ['Pet shop, seu contador não te contou: ração, remédio e banho e tosa não pagam o mesmo imposto', 'Me segue para entender o imposto do seu pet shop'] },
+    com: { case: ['Como um pet shop que fatura R$ 100 mil por mês parou de pagar imposto a mais no Simples', 'Comenta DIAGNÓSTICO que eu te mando como saber se é o seu caso', 3],
+      passos: ['O caminho para o pet shop recuperar o imposto pago a mais nos últimos 5 anos', 'Comenta RECUPERAR que eu te explico o primeiro passo no direct', 3],
+      verdade: ['Já trocou de contador e continua pagando a mesma coisa? O problema não é o contador, é a classificação dos seus produtos', 'Comenta GUIA que eu te mostro onde olhar na sua', 4] },
+    seg: { case: ['O que mudou no imposto de um pet shop quando a ração e o remédio foram separados na nota', 'Me segue para ver os próximos casos', 2],
+      passos: ['3 sinais de que o seu pet shop está pagando imposto em dobro', 'Me segue para não pagar imposto a mais', 2],
+      verdade: ['Pet shop, seu contador não te contou: ração, remédio e banho e tosa não pagam o mesmo imposto', 'Me segue para entender o imposto do seu pet shop', 1] },
   };
   function direcaoHtml() {
     var J = janelas(), A = S.ret.tudo ? S.ads.tudo : S.ads[J.c0], M = S.ret.tudo ? S.meta : S.camp[J.c0];
@@ -1178,7 +1178,8 @@
     // pauta sugerida: o que falta na esteira primeiro, depois o tipo não testado
     var sug = [], usado = {};
     var melhor = function (obj) { var t = tiposR.filter(function (x) { return PAUTA[obj][x.k]; })[0]; return t ? t.k : null; };
-    var add = function (obj, tipo, zona, porque) { if (sug.length >= 3 || usado[obj + tipo]) return; usado[obj + tipo] = 1; sug.push({ obj: obj, tipo: tipo, zona: zona, porque: porque, g: PAUTA[obj][tipo] }); };
+    // a zona vem do próprio modelo (PAUTA[obj][tipo][2]); o argumento zona fica só como reserva
+    var add = function (obj, tipo, zona, porque) { if (sug.length >= 3 || usado[obj + tipo]) return; usado[obj + tipo] = 1; sug.push({ obj: obj, tipo: tipo, zona: PAUTA[obj][tipo][2] || zona, porque: porque, g: PAUTA[obj][tipo] }); };
     if (comOk.length < 1) add('com', faltam.indexOf('case') >= 0 || !melhor('com') ? 'case' : melhor('com'), 3, 'falta post de comentário validado');
     if (segOk.length < 2) add('seg', melhor('seg') || 'verdade', 1, segOk.length ? 'falta mais um post de seguidor validado' : 'falta post de seguidor validado');
     faltam.forEach(function (k) { add(comOk.length < 2 ? 'com' : 'seg', k, k === 'verdade' ? 4 : comOk.length < 2 ? 3 : 2, TIPOS[k] + ' ainda não foi testado'); });
