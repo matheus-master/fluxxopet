@@ -3,11 +3,15 @@
 //
 // GET /api/meta-anuncios?since=AAAA-MM-DD&until=AAAA-MM-DD[&fresh=1]
 //   → { ok, since, until, geradoEm,
-//       anuncios: [{ id, nome, conjunto, conjuntoId, campanha, gasto, impr, cliques, leads, v3s, thruplay, img }],
+//       anuncios: [{ id, nome, conjunto, conjuntoId, campanha, gasto, impr, cliques, leads, v3s, thruplay,
+//                    p25, p50, p75, p100, tempoMedio, img, post }],
 //       organicos: { ok, itens: [{ id, legenda, tipo, data, link, img, alcance, curtidas, comentarios, salvos, compart, interacoes }], semMetricas } | { ok: false, error } }
 //
 // Anúncio: insights level=ad. v3s = visualizações de 3 s do vídeo (ação video_view); thruplay = vídeo
-// assistido até o fim ou 15 s. Hook rate = v3s ÷ impressões; hold rate = thruplay ÷ v3s (calculados na página).
+// assistido até o fim ou 15 s; p25…p100 = chegaram a 25/50/75/100% do vídeo; tempoMedio = segundos assistidos
+// em média. Hook rate = v3s ÷ impressões; **hold rate = p75 ÷ v3s** (definição do dono, 2026-11-30: "o hold é
+// quem chegou até 75%"), calculados na página. post = effective_object_story_id do criativo (o mesmo post
+// impulsionado em vários anúncios tem o mesmo post).
 // Orgânicos: mídias do Instagram publicadas no período, com alcance, salvamentos, compartilhamentos e
 // interações; se o token não puder ler as métricas, vêm só curtidas e comentários (semMetricas = true).
 // Cache: o mesmo do ac-vendas (comCache: 10 min direto, até 24 h servido na hora e atualizado em segundo plano).
@@ -23,7 +27,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (!token) return json({ ok: false, error: 'META_ADS_TOKEN não configurado' }, 500);
   const u = new URL(request.url), since = u.searchParams.get('since'), until = u.searchParams.get('until');
   if (!YMD.test(since || '') || !YMD.test(until || '') || since > until) return json({ ok: false, error: 'Parâmetros since/until inválidos' }, 400);
-  return comCache({ waitUntil, chave: u.origin + '/__cache/meta-anuncios?v=1&since=' + since + '&until=' + until,
+  return comCache({ waitUntil, chave: u.origin + '/__cache/meta-anuncios?v=2&since=' + since + '&until=' + until,
     fresh: u.searchParams.get('fresh') === '1', gerar: () => montar(env, token, acct, since, until) });
 }
 
@@ -31,6 +35,7 @@ async function montar(env, token, acct, since, until) {
   const [ins, organicos] = await Promise.all([
     fetchAll(`${GRAPH}/act_${acct}/insights?level=ad` +
       '&fields=ad_id,ad_name,adset_id,adset_name,campaign_name,spend,impressions,inline_link_clicks,actions,video_thruplay_watched_actions' +
+      ',video_p25_watched_actions,video_p50_watched_actions,video_p75_watched_actions,video_p100_watched_actions,video_avg_time_watched_actions' +
       `&time_range=${encodeURIComponent(JSON.stringify({ since, until }))}&limit=500&access_token=${token}`),
     instagram(env, token, since, until).catch(e => ({ ok: false, error: e.message || String(e) })),
   ]);
@@ -40,13 +45,21 @@ async function montar(env, token, acct, since, until) {
     gasto: num(r.spend), impr: num(r.impressions), cliques: num(r.inline_link_clicks),
     leads: LEAD_ACTIONS.map(k => acao(r.actions, k)).find(Boolean) || 0,
     v3s: acao(r.actions, 'video_view'), thruplay: acao(r.video_thruplay_watched_actions, 'video_view'),
+    p25: acao(r.video_p25_watched_actions, 'video_view'), p50: acao(r.video_p50_watched_actions, 'video_view'),
+    p75: acao(r.video_p75_watched_actions, 'video_view'), p100: acao(r.video_p100_watched_actions, 'video_view'),
+    tempoMedio: acao(r.video_avg_time_watched_actions, 'video_view'),
   })).filter(a => a.gasto > 0 || a.leads > 0).sort((a, b) => b.gasto - a.gasto);
 
-  // miniatura do criativo (lotes de 50 ids; se falhar, a tela segue sem imagem)
+  // miniatura e post do criativo (lotes de 50 ids; se o post falhar, tenta só a miniatura; se tudo falhar,
+  // a tela segue sem imagem)
   for (let i = 0; i < anuncios.length; i += 50) {
-    const lote = anuncios.slice(i, i + 50);
-    const r = await fetchMeta(`${GRAPH}/?ids=${lote.map(a => a.id).join(',')}&fields=creative%7Bthumbnail_url%7D&access_token=${token}`);
-    if (!r.error) lote.forEach(a => { a.img = (r[a.id] && r[a.id].creative && r[a.id].creative.thumbnail_url) || null; });
+    const lote = anuncios.slice(i, i + 50), ids = lote.map(a => a.id).join(',');
+    let r = await fetchMeta(`${GRAPH}/?ids=${ids}&fields=creative%7Bthumbnail_url,effective_object_story_id%7D&access_token=${token}`);
+    if (r.error) r = await fetchMeta(`${GRAPH}/?ids=${ids}&fields=creative%7Bthumbnail_url%7D&access_token=${token}`);
+    if (!r.error) lote.forEach(a => {
+      const c = (r[a.id] && r[a.id].creative) || {};
+      a.img = c.thumbnail_url || null; a.post = c.effective_object_story_id || null;
+    });
   }
   return { ok: true, since, until, geradoEm: new Date().toISOString(), anuncios, organicos };
 }

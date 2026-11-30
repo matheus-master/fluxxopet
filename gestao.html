@@ -940,7 +940,7 @@
     if (!A.ok) return { html: T + '<div class="card"><p class="gx-vazio">Não consegui ler os anúncios no Meta (' + esc(A.error) + ').</p></div>', draw: function () {} };
     var ads = A.anuncios.map(function (a) {
       var u = o.utm[a.id] || { leads: 0, mql: 0 };
-      return Object.assign({}, a, { cpl: div(a.gasto, a.leads), hook: div(a.v3s, a.impr), hold: div(a.thruplay, a.v3s), ctr: div(a.cliques, a.impr), site: u.leads, mql: u.mql });
+      return Object.assign({}, a, { cpl: div(a.gasto, a.leads), hook: div(a.v3s, a.impr), hold: div(a.p75 != null ? a.p75 : a.thruplay, a.v3s), ctr: div(a.cliques, a.impr), site: u.leads, mql: u.mql });
     }).sort(function (a, b) { return (b.leads - a.leads) || (b.gasto - a.gasto); });
     var img = function (a, cls) { return a.img ? '<img class="' + cls + '" src="' + esc(a.img) + '" alt="" loading="lazy">' : '<span class="' + cls + '"></span>'; };
     // repetir: menor custo por lead (com pelo menos 3 leads); cortar: maior custo, ou investimento sem lead
@@ -950,7 +950,7 @@
       return '<section class="card"><div class="gx-dest">' + img(a, 'im') + '<div>' + pill(s, t) + '<h4>' + esc(a.nome) + '<small>' + esc(porque) + '</small></h4>' +
         '<dl><div><dt>Leads</dt><dd>' + n0(a.leads) + '</dd></div><div><dt>Custo por lead</dt><dd>' + (a.cpl != null ? money(a.cpl) : '—') + '</dd></div>' +
         '<div><dt>Prende no início' + hint('Hook rate: visualizações de 3 s ÷ impressões.') + '</dt><dd>' + (a.v3s ? pctL(a.hook) : '—') + '</dd></div>' +
-        '<div><dt>Segura até o fim' + hint('Hold rate: ThruPlay ÷ visualizações de 3 s. Mostra onde o vídeo perde a pessoa.') + '</dt><dd>' + (a.v3s ? pctL(a.hold) : '—') + '</dd></div></dl></div></div></section>';
+        '<div><dt>Segura até o fim' + hint('Hold rate: chegaram a 75% do vídeo ÷ visualizações de 3 s. Mostra onde o vídeo perde a pessoa.') + '</dt><dd>' + (a.v3s ? pctL(a.hold) : '—') + '</dd></div></dl></div></div></section>';
     };
     var dest = !ads.length ? '<div class="card"><p class="gx-vazio">Nenhum anúncio com investimento ' + P().nas + '.</p></div>'
       : '<div class="gx-grid2">' + destaque(bom, 'good', 'Repetir', 'o lead mais barato do período') + (ruim ? destaque(ruim, 'bad', 'Cortar ou refazer', ruim.leads ? 'o lead mais caro do período' : 'investiu e não trouxe lead') : '') + '</div>';

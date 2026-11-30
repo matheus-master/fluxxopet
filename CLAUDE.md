@@ -312,7 +312,7 @@
 - Fontes: `/api/meta-trafego` (24 semanas, `swr=1`; e as campanhas do período), `/api/gestao-leads`
   (novo: leads do site agregados por dia × faixa × origem × UTM, **sem dados pessoais**), `/api/ac-funil`
   (reuniões, vendas, etapas), `/api/metas` (meta anual) e `/api/meta-anuncios` (novo, só na tela Conteúdo:
-  insights por anúncio com vídeo de 3 s e ThruPlay, miniatura do criativo, e posts do Instagram com alcance,
+  insights por anúncio com vídeo de 3 s, ThruPlay, 25/50/75/100% e tempo médio — **hold rate = chegaram a 75% ÷ 3 s** (definição do dono, 2026-11-30; antes era ThruPlay), miniatura do criativo, e posts do Instagram com alcance,
   salvamentos e compartilhamentos — se o token não ler essas métricas, cai para curtidas e comentários).
 - Definições: Leads = cadastros do site (todas as origens); **MQL = faturamento acima de R$ 50 mil** (regra do
   Comercial); CPL = investimento total ÷ leads; passagem = reuniões marcadas ÷ MQL; comparecimento = realizadas
