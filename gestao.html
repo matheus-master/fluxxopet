@@ -1071,19 +1071,21 @@
     passos: /\bpassos?\b|caminho|processo|m[eé]todo|checklist|\b\d+\s*(formas|dicas|erros|coisas|motivos|sinais)\b|\bcomo (fazer|reduzir|pagar|economizar|sair|saber|organizar)\b/i,
     verdade: /\berr(a|o|ou|am)\b|errad|ningu[eé]m (te )?(conta|fala|ensina)|s[oó] entrega|mentira|verdade|cuidado|pagando (a )?mais|perdendo dinheiro|n[aã]o (te )?ensin/i,
     z4: /j[aá] (tentou|trocou|testou)|trocar de contador|outro contador|s[oó] entrega guias?|cansad|frustr/i,
-    z3: /depoimento|\bcase\b|diagn[oó]stico|agend|fale com|chama no|link na bio|consultoria/i,
+    z3: /depoimento|\bcase\b|ajudei|ajudamos|nosso cliente|nossa cliente|resultado/i,
     z1: /voc[eê] sabia|oportunidade|reforma tribut|novidade|ningu[eé]m (te )?fala|pouca gente sabe/i,
     z2: /se voc[eê]|sabe quando|voc[eê] (vende|tem|abre)|empres[aá]ri[oa] pet|dono de pet|pet ?shop/i,
   };
   var TIPOS = { case: 'Case', passos: 'Passos', verdade: 'Verdade inconveniente' };
   function classifica(z) {
-    var t = z.nome + '\n' + (z.texto || ''), m;
+    // CTA (comenta / me segue) no texto todo; tipo e zona só no gancho (nome + começo da legenda), porque o fim
+    // da legenda é chamada para ação (diagnóstico, link na bio) e não diz a zona do público
+    var t = z.nome + '\n' + (z.texto || ''), gancho = z.nome + '\n' + (z.texto || '').slice(0, 280), m;
     m = z.nome.match(RX.tagObj);
     z.obj = m ? (/^seg/i.test(m[1]) ? 'seg' : 'com') : RX.comentar.test(t) ? 'com' : z.camp === 'dist' || (RX.seguir.test(t) && z.camp !== 'leads') ? 'seg' : 'fora';
     m = z.nome.match(RX.tagTipo);
-    z.tipo = m ? m[1].toLowerCase() : RX.case_.test(t) ? 'case' : RX.passos.test(t) ? 'passos' : RX.verdade.test(t) ? 'verdade' : null;
+    z.tipo = m ? m[1].toLowerCase() : RX.case_.test(gancho) ? 'case' : RX.passos.test(gancho) ? 'passos' : RX.verdade.test(gancho) ? 'verdade' : null;
     m = z.nome.match(RX.tagZona);
-    z.zona = m ? +m[1] : RX.z4.test(t) ? 4 : RX.z3.test(t) ? 3 : RX.z1.test(t) ? 1 : RX.z2.test(t) ? 2 : null;
+    z.zona = m ? +m[1] : RX.z4.test(gancho) ? 4 : RX.z3.test(gancho) ? 3 : RX.z1.test(gancho) ? 1 : RX.z2.test(gancho) ? 2 : null;
   }
   // seguidores ÷ visitas ao perfil da conta, nos dias do período com seguidor medido (no máximo 1 por visita)
   function taxaSeguidor(M, ini, fim) {
