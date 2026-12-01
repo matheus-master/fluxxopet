@@ -357,8 +357,9 @@
        - seguidor: N de 2 posts validados + custo por seguidor da conta;
        - comentário: N de 1–2 posts validados;
        - o post Promissor mais barato para escalar ou, se não houver, o trecho do vídeo que mais perde gente.
-     - **Próximos posts** (até 3 modelos de `PAUTA`, com checklist recolhido) ao lado de **Até onde as pessoas assistem** (curva
-       média + hook, hold, tempo médio e investido).
+     - **Até onde as pessoas assistem**: curva média com hook, hold, tempo médio e investido, na largura toda.
+       - O card "Próximos posts" (modelos de `PAUTA`) saiu em 01/12 a pedido do dono. O que gravar fica na aba
+         Gravações. `PAUTA` continua no código, sem uso na tela.
      - **Conteúdos**: uma lista só, do maior investimento ao menor. Mostra 8 e o resto fica em "Ver mais". Cada linha traz:
        - etiquetas (objetivo, zona e tipo; campanha para lead e venda);
        - investido e resultado;

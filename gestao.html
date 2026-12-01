@@ -1219,7 +1219,7 @@ body[data-tela="gravacoes"] .filters{display:none}
       verdade: ['Pet shop, seu contador não te contou: ração, remédio e banho e tosa não pagam o mesmo imposto', 'Me segue para entender o imposto do seu pet shop', 1] },
   };
   // tela Conteúdo enxuta (pedido do dono, 2026-11-30: "é muita informação, quem vê se perde"). Três blocos:
-  // 1) O que fazer agora (até 3 recados) 2) Próximos posts + Até onde as pessoas assistem 3) uma lista só de conteúdos
+  // 1) O que fazer agora (até 3 recados) 2) Até onde as pessoas assistem ("Próximos posts" saiu em 01/12, a pedido do dono) 3) uma lista só de conteúdos
   // (hook, hold, status pelo método e custo). Explicações ficam no "i" dos títulos.
   function conteudoMetodoHtml() {
     var J = janelas(), A = S.ret.tudo ? S.ads.tudo : S.ads[J.c0], M = S.ret.tudo ? S.meta : S.camp[J.c0];
@@ -1251,27 +1251,6 @@ body[data-tela="gravacoes"] .filters{display:none}
       hint('Método de copy: a esteira precisa de 2 posts de seguidor (meta R$ 1,50 por seguidor) e 1–2 de comentário (meta R$ 3,50 por comentário) validados. Um post só é julgado depois de investir 10× a meta.') +
       '</span><div class="legend"><span>' + esc(per) + '</span></div></div><ul class="gx-ins gx-acoes">' + rec.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></section>';
 
-    // 2a) próximos posts: o que falta na esteira primeiro, depois o tipo de copy não testado
-    var porTipo = {};
-    met.filter(function (z) { return z.tipo && z.res != null && z.gasto >= z.minGasto; }).forEach(function (z) {
-      var p = porTipo[z.tipo] || (porTipo[z.tipo] = { g: 0, r: 0 }); p.g += z.gasto / z.meta; p.r += z.res;
-    });
-    var tiposR = Object.keys(porTipo).map(function (k) { return { k: k, idx: porTipo[k].r ? porTipo[k].g / porTipo[k].r : Infinity }; }).sort(function (a, b) { return a.idx - b.idx; });
-    var faltam = Object.keys(TIPOS).filter(function (k) { return !met.some(function (z) { return z.tipo === k; }); });
-    var sug = [], usado = {}, melhor = tiposR.length ? tiposR[0].k : null;
-    var add = function (obj, tipo) { if (sug.length >= 3 || usado[obj + tipo]) return; usado[obj + tipo] = 1; sug.push({ obj: obj, tipo: tipo, g: PAUTA[obj][tipo] }); };
-    if (comOk.length < 1) add('com', faltam.indexOf('case') >= 0 || !melhor ? 'case' : melhor);
-    if (segOk.length < 2) add('seg', melhor || 'verdade');
-    faltam.forEach(function (k) { add(comOk.length < 2 ? 'com' : 'seg', k); });
-    if (sug.length < 3) add('com', 'verdade');
-    if (sug.length < 3) add('seg', 'passos');
-    var pauta = cartao('edit_note', 'Próximos posts' + hint('Modelos do método de copy para o nicho pet: troque pelos números reais. Escolhidos pelo que falta na esteira e pelo tipo de copy que ainda não foi testado.'),
-      '<span>modelos</span>', '<div class="gx-pauta1">' + sug.map(function (s) {
-        return '<div class="gx-pt"><span class="gx-tags"><span class="gx-tag o">' + (s.obj === 'seg' ? 'Seguidor' : 'Comentário') + '</span><span class="gx-tag">Z' + s.g[2] + '</span><span class="gx-tag">' + TIPOS[s.tipo] + '</span></span>' +
-          '<p class="g">"' + esc(s.g[0]) + '"</p><p class="c">' + esc(s.g[1]) + '</p></div>';
-      }).join('') + '</div>' +
-      '<details class="gx-chk"><summary>Checklist antes de publicar</summary><ul><li>Fala com um só tipo de pessoa (dono de pet shop)?</li><li>Usa as palavras do dono de pet shop, não as do contador?</li><li>O argumento bate com a zona (Z1 nomeia o problema, Z2 faz se identificar, Z3 mostra caminho e prova, Z4 explica por que o resto falhou)?</li><li>O CTA bate com o objetivo: "me segue" ou "comenta X"?</li><li>Em Z3 e Z4: deixou claro o prazo e o custo de continuar como está?</li></ul></details>');
-
     // 2b) curva média dos vídeos
     var curva = cartao('show_chart', 'Até onde as pessoas assistem' + hint('Hook = visualizações de 3 s ÷ impressões (quantos param no vídeo). Hold = chegaram a 75% do vídeo ÷ visualizações de 3 s.'),
       '<span>de cada 100 que ficaram 3 s</span>', !vids.length ? '<p class="gx-vazio">Nenhum vídeo no período.</p>' :
@@ -1300,7 +1279,7 @@ body[data-tela="gravacoes"] .filters{display:none}
       ' (visitas que viram seguidor na conta; inclui orgânico, então é otimista). Zona e tipo de copy vêm do nome e da legenda do post; etiquetas no nome do anúncio ([Comentar], [Case], [Passos], [Verdade], Z1–Z4) têm prioridade. ' +
       'Anúncios de lead e venda são julgados pelo custo por lead. Anúncios com o mesmo nome na mesma campanha são somados.';
     var cardLista = cartao('movie', 'Conteúdos' + hint(info), '<span>' + lista.length + ' · do maior investimento ao menor</span>', rows);
-    return head + cardRec + '<div class="gx-grid2 gx-top">' + pauta + curva + '</div>' + cardLista;
+    return head + cardRec + curva + cardLista;
   }
 
   TELAS.conteudo = function (o) {
