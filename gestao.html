@@ -618,10 +618,10 @@ body[data-tela="gravacoes"] .filters{display:none}
   <div class="progress" aria-hidden="true"></div>
   <!-- painel à parte: sem a barra de ícones do admin/tráfego e sem link para eles -->
   <div class="top">
-    <div class="who gx-marca">
+    <a class="who gx-marca" href="/central" title="Voltar para a central" style="text-decoration:none;color:inherit">
       <span class="avatar">F</span>
-      <div><b>Fluxxo Pet</b><small>Painel de gestão</small></div>
-    </div>
+      <div><b>Fluxxo Pet</b><small>Painel de gestão · central</small></div>
+    </a>
     <button class="ibtn" id="refresh" title="Atualizar agora" aria-label="Atualizar dados"><span class="ms" aria-hidden="true">refresh</span></button>
   </div>
 
@@ -697,9 +697,9 @@ body[data-tela="gravacoes"] .filters{display:none}
   function getToken() { return sessionStorage.getItem('vt_token'); }
   async function api(path) {
     var t = getToken();
-    if (!t) { location.href = '/login'; return null; }
+    if (!t) { location.href = '/login?volta=' + encodeURIComponent(location.pathname + location.hash); return null; }
     var r = await fetch(path, { headers: { Authorization: 'Bearer ' + t } });
-    if (r.status === 401) { location.href = '/login'; return null; }
+    if (r.status === 401) { sessionStorage.removeItem('vt_token'); location.href = '/login?volta=' + encodeURIComponent(location.pathname + location.hash); return null; }
     return r.json();
   }
 
@@ -1339,10 +1339,10 @@ body[data-tela="gravacoes"] .filters{display:none}
   }
   async function apiSend(method, path, body) {
     var t = getToken();
-    if (!t) { location.href = '/login'; return null; }
+    if (!t) { location.href = '/login?volta=' + encodeURIComponent(location.pathname + location.hash); return null; }
     try {
       var r = await fetch(path, { method: method, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-      if (r.status === 401) { location.href = '/login'; return null; }
+      if (r.status === 401) { sessionStorage.removeItem('vt_token'); location.href = '/login?volta=' + encodeURIComponent(location.pathname + location.hash); return null; }
       return await r.json();
     } catch (e) { return { ok: false, error: 'sem conexão' }; }
   }
@@ -1707,7 +1707,7 @@ body[data-tela="gravacoes"] .filters{display:none}
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechaPop(); });
   window.addEventListener('scroll', fechaPop, { passive: true });
 
-  if (!getToken()) location.href = '/login';
+  if (!getToken()) location.href = '/login?volta=' + encodeURIComponent(location.pathname + location.hash);
   else { preencheMeses(); marcaPeriodo(); irPara(location.hash.slice(1)); carregar(false); }
 })();
 </script>

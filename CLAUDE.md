@@ -294,6 +294,20 @@
   site (`AC_DEAL_VALUE`) gera aviso: o comercial precisa atualizar o valor no ActiveCampaign.
 - Se a rota falhar, a aba volta a usar a planilha (`/api/comercial`) e mostra o motivo.
 
+## Central e login (`/central` → `central.html`)
+
+- Pedido do dono em 2026-12-01: o login não deve mais cair no /trafego. A **central** é a tela depois do login. Ela tem
+  só 3 botões no meio, Marketing, Comercial e Conteúdo, e cada um leva para `/gestao#marketing`, `#comercial` e
+  `#conteudo`.
+- O `login.html` manda para `?volta=` (só caminho interno, começando com `/` e uma letra) ou, sem ele, para `/central`.
+  - O `/gestao` pede login com `/login?volta=<caminho + #aba>`. Assim, quem abre um link direto (ex.:
+    `/gestao#gravacoes`) volta para ele depois da senha.
+  - Token vencido é apagado no login. O `/gestao` apaga o token quando a API responde 401. Sem isso, o login e a
+    página ficariam mandando um para o outro.
+- O `login.html` usa o mesmo visual da central e do /gestao (claro, Onest, laranja `#FF5A1F`, avatar "F") e tem o
+  botão de mostrar a senha. O visual antigo, escuro com azul e fonte Anton, saiu em 01/12.
+- O token continua em `sessionStorage`: cada aba nova pede a senha. A marca no topo do /gestao leva de volta à central.
+
 ## Painel de Gestão (`/gestao` → `gestao.html`)
 - Pedido do dono (2026-11-06): a direção do protótipo `../dashboard-gestao` (5 telas, cada uma responde
   uma pergunta: Resumo, Tráfego, Conteúdo, Marketing, Comercial), com o **nosso visual** e **dados reais**.
