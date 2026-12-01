@@ -363,6 +363,32 @@
       chamada para ação e não indica a zona.
     - Etiquetas no nome do anúncio têm prioridade: `[Seguir]`/`[Comentar]`, `[Case]`/`[Passos]`/`[Verdade]` e `Z1`–`Z4`.
     - Se a skill mudar, atualize `METODO`, `RX`, `PAUTA` e este trecho.
+- **Tela Gravações** (`#gravacoes`, criada em 2026-11-30 depois da reunião de conteúdo com o dono). É o sistema dos vídeos
+  a gravar toda semana (meta de 3, `GV_META`). Os dados ficam no D1, em `ganchos` e `gravacoes`
+  (`functions/api/gravacoes.js`, migration 0018; a API cria as tabelas se faltarem).
+  - O dono pediu em 01/12 que fosse "fácil de ler e entender". Por isso a tela usa rótulos em português claro
+    (`GV_ETAPA`: "Para quem está pronto para contratar"; `GV_LINHA`: o que cada tipo de vídeo faz). Todo cartão segue a
+    mesma ordem, e o filtro de período fica escondido nesta tela. Ordem da tela:
+  1. **Como usar + O que significa** (`gvGuia`): os 4 passos (inclui Stories todo dia) e a legenda de gancho, meio,
+     fundo, hook e hold.
+  2. **Vídeos para gravar**: semana navegável. Cada vídeo traz:
+     - título e "para quem é";
+     - o gancho por extenso, em destaque;
+     - o que o vídeo faz, formato, onde publicar e como terminar;
+     - roteiro recolhido e "Atenção";
+     - andamento 1. Roteiro pronto → 2. Gravado → 3. Publicado.
+  3. **Ganchos em teste**: lista com código `G1`…, onde está sendo usado e o resultado.
+     - O resultado vem em frases: "15 de cada 100 pararam nos 3 primeiros segundos (pior que a média da conta)".
+     - A decisão (A testar, Testando, Funcionou, Não funcionou) é do dono. "Testando" aparece sozinho quando já há
+       anúncio com o código.
+     - O código vai no nome do anúncio no Meta (`[G1] Alvará no lixo`). `gvMetricas` soma esses anúncios desde jun/26
+       (`S.ads.tudo`).
+  4. **Anúncios da página de cadastro** (`tipo = 'anuncio'`): vídeos de "sangramento" para a campanha de captura, uma
+     página por dor. Os que faltam publicar vêm primeiro.
+  - O formulário (novo/editar, vídeo ou gancho) guarda o rascunho em `S.gvForm`. `render()` não redesenha enquanto
+    alguém digita nele (`gvEditando`).
+  - Tese da reunião: quem fecha rápido é quem está "sangrando" (frustrado com o contador). Meio = Stories, vídeo
+    explicativo ou live. Fundo = justificativa de fracasso + bastidor (prova, cases).
 - Ainda não medido (aparece como "não medido"): vendedor, motivos de perda/desqualificação, tempo até o 1º
   contato, nutrição.
 
