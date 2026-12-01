@@ -4,14 +4,16 @@
 // GET /api/meta-anuncios?since=AAAA-MM-DD&until=AAAA-MM-DD[&fresh=1]
 //   → { ok, since, until, geradoEm,
 //       anuncios: [{ id, nome, conjunto, conjuntoId, campanha, gasto, impr, cliques, leads, v3s, thruplay,
-//                    p25, p50, p75, p100, tempoMedio, comentarios, img, post, texto }],
-//       organicos: { ok, itens: [{ id, legenda, tipo, data, link, img, alcance, curtidas, comentarios, salvos, compart, interacoes }], semMetricas } | { ok: false, error } }
+//                    p25, p50, p75, p100, tempoMedio, comentarios, img, post, ig, texto }],
+//       organicos: { ok, itens: [{ id, legenda, texto, tipo, data, link, img, alcance, curtidas, comentarios, salvos, compart, interacoes }], semMetricas } | { ok: false, error } }
 //
 // Anúncio: insights level=ad. v3s = visualizações de 3 s do vídeo (ação video_view); thruplay = vídeo
 // assistido até o fim ou 15 s; p25…p100 = chegaram a 25/50/75/100% do vídeo; tempoMedio = segundos assistidos
 // em média. Hook rate = v3s ÷ impressões; **hold rate = p75 ÷ v3s** (definição do dono, 2026-11-30: "o hold é
 // quem chegou até 75%"), calculados na página. post = effective_object_story_id do criativo (o mesmo post
-// impulsionado em vários anúncios tem o mesmo post). comentarios = ação "comment" do anúncio. texto = legenda do
+// impulsionado em vários anúncios tem o mesmo post); ig = id do post do Instagram que o anúncio usa (a aba
+// Gravações liga o anúncio ao vídeo planejado por ele; legenda = 1ª linha, texto = legenda até 600 caracteres,
+// que a aba usa para achar o post de cada vídeo planejado). comentarios = ação "comment" do anúncio. texto = legenda do
 // post do Instagram (effective_instagram_media_id) ou, sem ela, o texto do criativo (até 600 caracteres): a tela
 // Conteúdo usa para classificar o post pelo método de copy (objetivo seguir/comentar, tipo de copy, zona).
 // Orgânicos: mídias do Instagram publicadas no período, com alcance, salvamentos, compartilhamentos e
@@ -29,7 +31,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (!token) return json({ ok: false, error: 'META_ADS_TOKEN não configurado' }, 500);
   const u = new URL(request.url), since = u.searchParams.get('since'), until = u.searchParams.get('until');
   if (!YMD.test(since || '') || !YMD.test(until || '') || since > until) return json({ ok: false, error: 'Parâmetros since/until inválidos' }, 400);
-  return comCache({ waitUntil, chave: u.origin + '/__cache/meta-anuncios?v=3&since=' + since + '&until=' + until,
+  return comCache({ waitUntil, chave: u.origin + '/__cache/meta-anuncios?v=4&since=' + since + '&until=' + until,
     fresh: u.searchParams.get('fresh') === '1', gerar: () => montar(env, token, acct, since, until) });
 }
 
@@ -51,7 +53,7 @@ async function montar(env, token, acct, since, until) {
     p75: acao(r.video_p75_watched_actions, 'video_view'), p100: acao(r.video_p100_watched_actions, 'video_view'),
     tempoMedio: acao(r.video_avg_time_watched_actions, 'video_view'),
     comentarios: acao(r.actions, 'comment'),
-    img: null, post: null, texto: '',
+    img: null, post: null, ig: null, texto: '',
   })).filter(a => a.gasto > 0 || a.leads > 0).sort((a, b) => b.gasto - a.gasto);
 
   // miniatura, post e texto do criativo (lotes de 50 ids). Se os campos novos falharem, cai para os de antes;
@@ -65,6 +67,7 @@ async function montar(env, token, acct, since, until) {
     if (!r.error) lote.forEach(a => {
       const c = (r[a.id] && r[a.id].creative) || {};
       a.img = c.thumbnail_url || null; a.post = c.effective_object_story_id || null; a.texto = (c.body || '').slice(0, 600);
+      a.ig = c.effective_instagram_media_id || null;
       if (c.effective_instagram_media_id) (midia[c.effective_instagram_media_id] ||= []).push(a);
     });
   }
@@ -110,7 +113,7 @@ async function instagram(env, token, since, until) {
     const met = {};
     ((m.insights && m.insights.data) || []).forEach(x => { met[x.name] = num(x.values && x.values[0] && x.values[0].value); });
     return {
-      id: m.id, legenda: (m.caption || '').split('\n')[0].slice(0, 120), tipo: m.media_product_type === 'REELS' ? 'Reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'Carrossel' : m.media_type === 'VIDEO' ? 'Vídeo' : 'Foto',
+      id: m.id, legenda: (m.caption || '').split('\n')[0].slice(0, 120), texto: (m.caption || '').slice(0, 600), tipo: m.media_product_type === 'REELS' ? 'Reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'Carrossel' : m.media_type === 'VIDEO' ? 'Vídeo' : 'Foto',
       data: dia(m.timestamp), link: m.permalink || null, img: m.thumbnail_url || m.media_url || null,
       alcance: met.reach ?? null, curtidas: num(m.like_count), comentarios: num(m.comments_count),
       salvos: met.saved ?? null, compart: met.shares ?? null, interacoes: met.total_interactions ?? null,

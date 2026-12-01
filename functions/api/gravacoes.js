@@ -10,6 +10,8 @@
 // item.etapa: 'topo' | 'meio' | 'fundo';  item.status: 'roteiro' | 'gravado' | 'publicado'
 // gancho.status: 'testar' | 'testando' | 'validou' | 'nao'. O painel cruza o gancho com os anúncios
 // do Meta que têm a etiqueta [G1] no nome.
+// item.post_id: id do post do Instagram em que o vídeo foi publicado (migration 0019). O painel sugere pelo
+// texto do gancho na legenda e o dono confirma; '' = ainda não ligado.
 
 const ETAPAS = ['topo', 'meio', 'fundo'];
 const TIPOS = ['video', 'anuncio'];
@@ -18,7 +20,7 @@ const ST_GANCHO = ['testar', 'testando', 'validou', 'nao'];
 const SEMANA = /^\d{4}-\d{2}-\d{2}$/;
 const GID = /^G\d{1,4}$/;
 // campo → tamanho máximo
-const TXT_ITEM = { titulo: 140, linha: 60, formato: 80, onde: 80, gancho: 8, roteiro: 4000, cta: 300, obs: 600 };
+const TXT_ITEM = { titulo: 140, linha: 60, formato: 80, onde: 80, gancho: 8, roteiro: 4000, cta: 300, obs: 600, post_id: 40 };
 
 export async function onRequestGet({ env }) {
   if (!env.DB) return json({ ok: false, error: 'Banco indisponível' }, 500);
@@ -77,6 +79,7 @@ async function salvarItem(db, it) {
   if (it.status !== undefined) { if (!ST_ITEM.includes(it.status)) return json({ ok: false, error: 'Status inválido' }, 400); v.status = it.status; }
   if (it.ordem !== undefined) { const n = Number(it.ordem); if (!Number.isInteger(n) || n < 0 || n > 999) return json({ ok: false, error: 'Ordem inválida' }, 400); v.ordem = n; }
   if (v.gancho && !GID.test(v.gancho)) return json({ ok: false, error: 'Gancho deve ser um código como G1' }, 400);
+  if (v.post_id && !/^\d+$/.test(v.post_id)) return json({ ok: false, error: 'Post do Instagram inválido' }, 400);
 
   if (it.id != null) {
     const id = Number(it.id);
@@ -99,8 +102,16 @@ async function salvarItem(db, it) {
 
 function txt(s, max) { return s == null ? '' : String(s).replace(/\r\n/g, '\n').trim().slice(0, max); }
 
-// mesma estrutura de migrations/0018_gravacoes.sql
+// mesma estrutura de migrations/0018_gravacoes.sql e 0019_gravacoes_post.sql
+let colunaPost = false;
 async function ensureTables(db) {
+  await criarTabelas(db);
+  if (colunaPost) return;
+  const cols = await db.prepare('PRAGMA table_info(gravacoes)').all();
+  if (!(cols.results || []).some(c => c.name === 'post_id')) await db.prepare("ALTER TABLE gravacoes ADD COLUMN post_id TEXT DEFAULT ''").run();
+  colunaPost = true;
+}
+async function criarTabelas(db) {
   await db.batch([
     db.prepare("CREATE TABLE IF NOT EXISTS ganchos (id TEXT PRIMARY KEY, texto TEXT NOT NULL, etapa TEXT NOT NULL DEFAULT 'fundo', linha TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'testar', nota TEXT DEFAULT '', updated_at TEXT DEFAULT (datetime('now')))"),
     db.prepare("CREATE TABLE IF NOT EXISTS gravacoes (id INTEGER PRIMARY KEY AUTOINCREMENT, semana TEXT NOT NULL, tipo TEXT NOT NULL DEFAULT 'video', ordem INTEGER NOT NULL DEFAULT 0, titulo TEXT NOT NULL, etapa TEXT NOT NULL DEFAULT 'fundo', linha TEXT DEFAULT '', formato TEXT DEFAULT '', onde TEXT DEFAULT '', gancho TEXT DEFAULT '', roteiro TEXT DEFAULT '', cta TEXT DEFAULT '', obs TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'roteiro', updated_at TEXT DEFAULT (datetime('now')))"),

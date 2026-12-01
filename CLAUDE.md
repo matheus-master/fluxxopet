@@ -408,6 +408,30 @@
     alguém digita nele (`gvEditando`).
   - Tese da reunião: quem fecha rápido é quem está "sangrando" (frustrado com o contador). Meio = Stories, vídeo
     explicativo ou live. Fundo = justificativa de fracasso + bastidor (prova, cases).
+  - **Ciclo, fase 1** (pedido do dono em 2026-12-01: "o sistema precisa analisar se foi postado o que planejou e o
+    resultado"):
+    - **Planejado × feito**, logo abaixo da semana (`gvPlanoFeito`). Para cada vídeo e anúncio da semana mostra:
+      - se foi postado no Instagram;
+      - se virou anúncio;
+      - o resultado;
+      - os posts da semana fora do plano.
+    - **Ligar o vídeo ao post** (`gravacoes.post_id`, migration 0019). O painel sugere o post cuja legenda tem
+      ≥ 50% das palavras do gancho ou do título (`gvParecido`, de 3 dias antes a 20 dias depois da semana). O dono
+      confirma ("É esse") ou escolhe outro. Ligado = Publicado.
+    - **Anúncios do vídeo** (`gvAdsDo`): os que impulsionam o post (`ig` = `effective_instagram_media_id`, novo no
+      meta-anuncios). Sem eles, os com `[G#]` no nome. No anúncio da página, os da campanha de captura.
+    - **Veredito** (`gvVeredito`, mesmo vocabulário: Funcionou, Não funcionou, Promissor, Pouco dado, Na média):
+      - anúncio com lead: custo por lead contra a média da conta na captura, julgado após 3× essa média;
+      - post impulsionado: o método da skill (`avalia`);
+      - só orgânico: salvamentos + compartilhamentos + comentários ÷ alcance contra a média dos posts.
+      - Aparece no cartão do vídeo com o "Próximo passo" e, nos ganchos, como "O painel diz". A decisão final
+        continua sendo do dono.
+    - Fases seguintes, combinadas e não feitas:
+      - 2: lead, reunião e venda por gancho (`utm_content`/`utm_term` dos leads trazem o id do anúncio) e Stories
+        lidos todo dia;
+      - 3: "Montar próxima semana".
+    - Metas provisórias até o dono passar as dele: custo por lead do fundo (hoje, a média da conta) e o que conta
+      como sucesso no meio do funil.
 - Ainda não medido (aparece como "não medido"): vendedor, motivos de perda/desqualificação, tempo até o 1º
   contato, nutrição.
 
