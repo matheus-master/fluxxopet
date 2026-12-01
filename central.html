@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap" />
   <!-- só os ícones usados aqui (icon_names, em ordem alfabética): ~8 KB em vez dos 2,3 MB da fonte inteira.
        Ícone novo na página = acrescentar o nome na lista. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&icon_names=arrow_forward,filter_alt,handshake,movie&display=block" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&icon_names=arrow_forward,filter_alt,handshake,movie,view_kanban&display=block" />
   <script>
     // sem login, vai para o login e volta para cá depois
     if (!sessionStorage.getItem('vt_token')) location.replace('/login?volta=' + encodeURIComponent('/central'));
@@ -36,7 +36,8 @@
     main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0 56px}
     h1{font-weight:300;font-size:2.6rem;letter-spacing:-.02em;text-align:center}
     .sub{color:var(--ink-2);font-size:1rem;margin-top:10px;text-align:center}
-    .portas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:920px;margin-top:40px}
+    .portas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%;max-width:1120px;margin-top:40px}
+    @media (max-width:1060px){ .portas{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px} }
     .porta{display:flex;flex-direction:column;gap:14px;padding:26px 24px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
     .porta:hover,.porta:focus-visible{border-color:var(--accent);box-shadow:0 10px 30px rgba(255,90,31,.12);transform:translateY(-2px);outline:none}
     .porta .ic{width:52px;height:52px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
@@ -79,6 +80,11 @@
       <a class="porta" href="/gestao#conteudo">
         <span class="ic"><span class="ms" aria-hidden="true">movie</span></span>
         <span class="tx"><b>Conteúdo</b><p>O que postar, o que escalar e o que refazer.</p></span>
+        <span class="ir"><span>Abrir</span><span class="ms" aria-hidden="true">arrow_forward</span></span>
+      </a>
+      <a class="porta" href="/admin#crm">
+        <span class="ic"><span class="ms" aria-hidden="true">view_kanban</span></span>
+        <span class="tx"><b>CRM</b><p>Os leads em cada etapa, do primeiro contato à venda.</p></span>
         <span class="ir"><span>Abrir</span><span class="ms" aria-hidden="true">arrow_forward</span></span>
       </a>
     </nav>
