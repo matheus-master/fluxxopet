@@ -306,6 +306,11 @@
     página ficariam mandando um para o outro.
 - O `login.html` usa o mesmo visual da central e do /gestao (claro, Onest, laranja `#FF5A1F`, avatar "F") e tem o
   botão de mostrar a senha. O visual antigo, escuro com azul e fonte Anton, saiu em 01/12.
+- No /gestao, o menu de baixo mostra só as abas da área da tela aberta (`AREAS` em `irPara`), mais o botão "Central":
+  - Conteúdo: Conteúdo e Gravações.
+  - Marketing: Resumo, Tráfego e Marketing.
+  - Comercial: Comercial.
+  - Um link interno (`data-ir`) para outra área troca o menu junto.
 - O token continua em `sessionStorage`: cada aba nova pede a senha. A marca no topo do /gestao leva de volta à central.
 
 ## Painel de Gestão (`/gestao` → `gestao.html`)

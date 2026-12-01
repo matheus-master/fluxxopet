@@ -50,6 +50,10 @@
     .view .ms{font-size:19px;font-variation-settings:'FILL' 0,'wght' 300}
     .view:hover{background:rgba(255,255,255,.09);color:#fff}
     .view.on{background:#fff;color:var(--ink)}
+    .view[hidden]{display:none}
+    /* botão da central: separado das abas da área por uma linha fina */
+    .view.vc{text-decoration:none;position:relative;margin-right:9px}
+    .view.vc::after{content:'';position:absolute;right:-7px;top:10px;bottom:10px;width:1px;background:rgba(255,255,255,.16)}
     .view.on .ms{font-variation-settings:'FILL' 1,'wght' 400}
     .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
     /* seletor de período: uma caixa só, opção escolhida destacada dentro dela */
@@ -650,6 +654,7 @@ body[data-tela="gravacoes"] .filters{display:none}
 
 <!-- telas do painel: menu flutuante fixo no rodapé (o mesmo do /trafego) -->
 <nav class="views" id="telas" aria-label="Telas do painel">
+  <a class="view vc" href="/central" title="Voltar para a central"><span class="ms" aria-hidden="true">apps</span><span class="vt">Central</span></a>
   <button class="view" data-t="resumo"><span class="ms" aria-hidden="true">space_dashboard</span><span class="vt">Resumo</span></button>
   <button class="view" data-t="trafego"><span class="ms" aria-hidden="true">ads_click</span><span class="vt">Tráfego</span></button>
   <button class="view" data-t="conteudo"><span class="ms" aria-hidden="true">movie</span><span class="vt">Conteúdo</span></button>
@@ -1631,10 +1636,17 @@ body[data-tela="gravacoes"] .filters{display:none}
       (S.ac && S.ac.geradoEm ? ' · ActiveCampaign lido às ' + new Date(S.ac.geradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
   }
 
+  // áreas da central: o menu de baixo mostra só as abas da área da tela aberta (pedido do dono em 01/12)
+  var AREAS = { conteudo: ['conteudo', 'gravacoes'], marketing: ['resumo', 'trafego', 'marketing'], comercial: ['comercial'] };
+  function areaDe(t) { for (var k in AREAS) if (AREAS[k].indexOf(t) >= 0) return k; return 'marketing'; }
   function irPara(t) {
     S.tela = TELAS[t] ? t : 'resumo';
     document.body.dataset.tela = S.tela;
-    document.querySelectorAll('#telas .view').forEach(function (b) { var on = b.dataset.t === S.tela; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    var area = AREAS[areaDe(S.tela)];
+    document.querySelectorAll('#telas .view[data-t]').forEach(function (b) {
+      var on = b.dataset.t === S.tela; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      b.hidden = area.indexOf(b.dataset.t) < 0;
+    });
     if (location.hash.slice(1) !== S.tela) history.replaceState(null, '', '#' + S.tela);
     render();
     window.scrollTo(0, 0);
@@ -1653,7 +1665,7 @@ body[data-tela="gravacoes"] .filters{display:none}
   function guardaPeriodo() { try { localStorage.setItem('gestao_prefs', JSON.stringify({ sem: S.sem, mes: S.mes })); } catch (x) {} }
 
   /* ── eventos ──────────────────────────────────────── */
-  $('telas').addEventListener('click', function (e) { var b = e.target.closest('.view'); if (b) irPara(b.dataset.t); });
+  $('telas').addEventListener('click', function (e) { var b = e.target.closest('.view[data-t]'); if (b) irPara(b.dataset.t); });
   $('content').addEventListener('click', function (e) { var b = e.target.closest('[data-ir]'); if (b) irPara(b.dataset.ir); });
   $('periodo').addEventListener('click', function (e) {
     var b = e.target.closest('.tab'); if (!b) return;
