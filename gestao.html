@@ -610,6 +610,65 @@ body[data-tela="gravacoes"] .filters{display:none}
 .gv-diz>span:first-child{font-weight:600;color:var(--ink)}
 @media (max-width:900px){ .gv-pfr{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)} .gv-pfr .gv-pft{grid-column:2/-1} .gv-pfr .gv-pfc{grid-column:auto} .gv-pfr .gv-pfc:nth-of-type(3){grid-column:2} .gv-pfr .gv-pfv{grid-column:2/-1} }
 @media (max-width:640px){ .gv-pfr{grid-template-columns:auto minmax(0,1fr);gap:8px 12px} .gv-pfr .gv-pfc,.gv-pfr .gv-pfv,.gv-pfr .gv-pfc:nth-of-type(3){grid-column:2} .gv-vres{grid-template-columns:minmax(0,1fr)} }
+/* Gravações · tabela como no Notion: cada linha é uma página que abre ao lado com tudo o que gravar */
+.gv-tb{background:var(--card);border-radius:14px;overflow:hidden}
+.gv-tb+.gv-pf{margin-top:14px}
+.gv-tbw{overflow-x:auto}
+.gv-t{width:100%;min-width:900px;table-layout:fixed;border-collapse:collapse;font-size:.88rem}
+.gv-t th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:.76rem;font-weight:500;color:var(--ink-3);white-space:nowrap}
+.gv-t th .ms{font-size:15px;vertical-align:-3px;margin-right:5px;color:var(--ink-off)}
+.gv-t td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;line-height:1.4}
+.gv-t th+th,.gv-t td+td{border-left:1px solid var(--line)}
+.gv-t th:first-child,.gv-t td:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
+.gv-t th{overflow:hidden;text-overflow:ellipsis}
+.gv-tr{cursor:pointer}
+.gv-tr:hover td{background:#F6F6F4}
+.gv-tr.st-publicado .gv-tt{color:var(--ink-2)}
+.gv-tn{display:flex;align-items:center;gap:9px;min-width:0}
+.gv-tr.st-gravado .gv-n{background:var(--accent)} .gv-tr.st-publicado .gv-n{background:var(--good)}
+.gv-tt{border:none;background:none;padding:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;line-height:1.35;cursor:pointer}
+.gv-tt:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.gv-ab{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:.72rem;font-weight:600;color:var(--ink-2);opacity:0;transition:opacity .12s}
+.gv-ab .ms{font-size:14px}
+.gv-tr:hover .gv-ab,.gv-tr:focus-within .gv-ab{opacity:1}
+.gv-tg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink-2)}
+.gv-tg b{color:var(--accent);font-weight:700;margin-right:2px}
+.gv-tf{color:var(--ink-2);white-space:nowrap}
+.gv-sel{display:inline-block;padding:2px 8px;border-radius:5px;font-size:.76rem;font-weight:500;white-space:nowrap}
+.gv-sel.roteiro{background:#FBEFD9;color:#8A5A00} .gv-sel.gravado{background:#E2EDFB;color:#1F5BA8} .gv-sel.publicado{background:#E3F5EA;color:#137A3D}
+.gv-t .sz-pill{height:22px;padding:0 9px;font-size:.72rem} .gv-t .sz-pill .ms{display:none}
+.gv-vz{color:var(--ink-3);text-align:center;padding:22px 12px!important}
+.gv-novo{display:flex;align-items:center;gap:6px;width:100%;padding:11px 14px;border:none;background:none;font:inherit;font-size:.86rem;color:var(--ink-3);text-align:left;cursor:pointer}
+.gv-novo .ms{font-size:18px}
+.gv-novo:hover{background:#F6F6F4;color:var(--ink)}
+body.gv-pk-on{overflow:hidden}
+.gv-pk-bg{position:fixed;inset:0;z-index:80;background:rgba(14,15,17,.2)}
+.gv-pk{position:fixed;top:0;right:0;bottom:0;z-index:81;width:min(720px,100%);display:flex;flex-direction:column;background:#fff;box-shadow:-14px 0 44px rgba(14,15,17,.14)}
+.gv-pk.anim{animation:gvPkIn .2s ease-out} .gv-pk-bg.anim{animation:gvPkFade .2s}
+@keyframes gvPkIn{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes gvPkFade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){ .gv-pk.anim,.gv-pk-bg.anim{animation:none} }
+.gv-pkt{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:.84rem;color:var(--ink-2)}
+.gv-pkt .ibtn{width:36px;height:36px;border:none;background:none}
+.gv-pkt .ibtn:hover{background:var(--canvas)}
+.gv-crumb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-pkt .gv-lk.del{margin-left:4px}
+.gv-pkb{flex:1;overflow-y:auto;padding:36px 56px 64px}
+.gv-pki{font-size:42px!important;color:var(--ink-3)}
+.gv-pkb h2{margin:10px 0 18px;font-size:1.9rem;font-weight:600;line-height:1.2}
+.gv-props{display:flex;flex-direction:column;gap:2px;padding-bottom:18px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.gv-pr{display:grid;grid-template-columns:168px minmax(0,1fr);gap:10px;align-items:center;min-height:36px;font-size:.9rem}
+.gv-pr dt{display:flex;align-items:center;gap:7px;color:var(--ink-3)} .gv-pr dt .ms{font-size:17px}
+.gv-pr dd{line-height:1.45} .gv-pr dd a{color:#137A3D}
+.gv-pr .gx-seg{background:var(--canvas);display:inline-flex}
+.gv-pr .sz-pill{height:24px;padding:0 10px;font-size:.76rem} .gv-pr .sz-pill .ms{display:none}
+.gv-pkb h3{margin:28px 0 10px;font-size:1.15rem;font-weight:600}
+.gv-rotl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:p}
+.gv-rotl li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:.96rem;line-height:1.55}
+.gv-rotl li::before{counter-increment:p;content:counter(p);width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--canvas);display:grid;place-items:center;font-size:.76rem;font-weight:700;color:var(--ink-2)}
+.gv-pkb .gv-obs{margin-top:22px}
+.gv-pkb .gv-na{font-size:.9rem}
+@media (max-width:640px){ .gv-pkb{padding:22px 20px 48px} .gv-pkb h2{font-size:1.5rem} .gv-pr{grid-template-columns:minmax(0,1fr);gap:4px;padding:7px 0} .gv-pr .gx-seg button{padding:6px 8px} .gv-ab{display:none} }
     /* destaques do conteúdo: repetir × cortar */
     .gx-dest{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start}
     .gx-dest .im{width:96px;height:120px;border-radius:12px;object-fit:cover;background:var(--line)}
@@ -1553,23 +1612,60 @@ body[data-tela="gravacoes"] .filters{display:none}
       ps.map(function (p) { return '<option value="' + esc(p.id) + '">' + ddmm(p.data) + ' · ' + esc((p.legenda || p.tipo).slice(0, 60)) + '</option>'; }).join('') + '</select>';
   }
 
-  function gvLinha(rot, val) { return val ? '<div class="gv-r"><dt>' + rot + '</dt><dd>' + val + '</dd></div>' : ''; }
-  function gvVideo(it, G, n, r) {
-    var g = G[it.gancho], rot = gvLinhas(it.roteiro), E = GV_ETAPA[it.etapa] || [it.etapa, ''];
-    var gancho = g ? '<div class="gv-q"><span class="gv-ql">Gancho · a frase dos 3 primeiros segundos <b>' + esc(g.id) + '</b></span><p>“' + esc(g.texto) + '”</p></div>' :
-      '<div class="gv-q vazio"><span class="gv-ql">Gancho</span><p>' + (it.gancho ? 'O gancho ' + esc(it.gancho) + ' foi apagado. Escolha outro em Editar.' : 'Nenhum gancho escolhido. Escolha um em Editar.') + '</p></div>';
-    return '<article class="card gv-v st-' + esc(it.status) + '">' +
-      '<div class="gv-vl"><div class="gv-vh"><span class="gv-n">' + n + '</span><div><h4>' + esc(it.titulo) + '</h4>' +
-      '<p class="gv-quem"><span class="gx-tag ' + (it.etapa === 'fundo' ? 'o' : 'm') + '">' + esc(E[0]) + '</span>' + esc(E[1]) + '</p></div></div>' + gancho + '</div>' +
-      '<div class="gv-vr"><dl class="gv-rs">' +
-      gvLinha('O que o vídeo faz', esc(GV_LINHA[it.linha] || it.linha || '')) +
-      gvLinha('Formato', esc(it.formato)) + gvLinha('Onde publicar', esc(it.onde)) + gvLinha('Como terminar', esc(it.cta)) + '</dl>' +
-      (r && r.v && (r.v.st !== 'nada' || r.post) ? '<div class="gv-vres st-' + r.v.st + '"><span class="gv-ql">Resultado</span><div>' + gvPill(r.v) +
-        (r.v.por ? '<p>' + esc(r.v.por) + '</p>' : '') + (r.v.prox ? '<p class="gv-prox"><b>Próximo passo:</b> ' + esc(r.v.prox) + '</p>' : '') + '</div></div>' : '') +
-      (rot.length ? '<details class="gv-rot"><summary>Ver o roteiro (' + rot.length + (rot.length === 1 ? ' passo' : ' passos') + ')</summary><ol>' + rot.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol></details>' : '') +
+  /* Tabela no estilo Notion (pedido do dono em 03/12): uma linha por vídeo com o essencial; clicar abre a
+     "página" do vídeo ao lado, com tudo o que gravar (gancho, roteiro inteiro, formato, como terminar). */
+  var GV_STN = { roteiro: 'Roteiro pronto', gravado: 'Gravado', publicado: 'Publicado' };
+  function gvTemRes(r) { return !!(r && r.v && (r.v.st !== 'nada' || r.post)); }
+  // o = { tipo: 'video'|'anuncio', prefixo: '' | 'A', semana: mostra a coluna Semana, novo: texto do "+ Novo", vazio }
+  function gvTabela(itens, G, R, o) {
+    // [ícone, nome, largura %]
+    var cab = [['notes', o.tipo === 'anuncio' ? 'Anúncio' : 'Vídeo', o.semana ? 26 : 31], ['group', 'Para quem', 11], ['bolt', 'Gancho', o.semana ? 22 : 25], ['movie', 'Formato', o.semana ? 13 : 14]]
+      .concat(o.semana ? [['calendar_today', 'Semana', 9]] : []).concat([['radio_button_checked', 'Andamento', 10], ['insights', 'Resultado', 9]]);
+    var linhas = itens.map(function (it, k) {
+      var g = G[it.gancho], E = GV_ETAPA[it.etapa] || [it.etapa || '—'], r = R[it.id];
+      return '<tr class="gv-tr st-' + esc(it.status) + '" data-gv="abrir" data-id="' + it.id + '">' +
+        '<td><div class="gv-tn"><span class="gv-n sm">' + (o.prefixo || '') + (k + 1) + '</span>' +
+        '<button type="button" class="gv-tt" data-gv="abrir" data-id="' + it.id + '">' + esc(it.titulo) + '</button>' +
+        '<span class="gv-ab" aria-hidden="true"><span class="ms">open_in_full</span>Abrir</span></div></td>' +
+        '<td><span class="gx-tag ' + (it.etapa === 'fundo' ? 'o' : 'm') + '">' + esc(E[0]) + '</span></td>' +
+        '<td><div class="gv-tg">' + (g ? '<b>' + esc(g.id) + '</b> “' + esc(g.texto) + '”' : '<span class="gv-na">Sem gancho</span>') + '</div></td>' +
+        '<td><div class="gv-tg">' + esc(it.formato || '—') + '</div></td>' +
+        (o.semana ? '<td class="gv-tf">' + ddmm(it.semana) + '</td>' : '') +
+        '<td><span class="gv-sel ' + esc(it.status) + '">' + esc(GV_STN[it.status] || it.status) + '</span></td>' +
+        '<td>' + (gvTemRes(r) ? gvPill(r.v) : '<span class="gv-na">—</span>') + '</td></tr>';
+    }).join('');
+    return '<div class="gv-tb"><div class="gv-tbw"><table class="gv-t"><colgroup>' + cab.map(function (c) { return '<col style="width:' + c[2] + '%">'; }).join('') + '</colgroup><thead><tr>' +
+      cab.map(function (c) { return '<th scope="col"><span class="ms" aria-hidden="true">' + c[0] + '</span>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (linhas || '<tr><td class="gv-vz" colspan="' + cab.length + '">' + o.vazio + '</td></tr>') + '</tbody></table></div>' +
+      '<button type="button" class="gv-novo" data-gv="novo" data-tipo="' + o.tipo + '"><span class="ms" aria-hidden="true">add</span>' + o.novo + '</button></div>';
+  }
+  // a página do vídeo, aberta ao lado da tabela
+  function gvPagina(G, R) {
+    var it = S.gvAberto != null ? gvItem(S.gvAberto) : null; if (!it) return '';
+    var g = G[it.gancho], rot = gvLinhas(it.roteiro), E = GV_ETAPA[it.etapa] || [it.etapa, ''], r = R[it.id], v = gvTemRes(r) ? r.v : null, an = S.gvPkAnim ? ' anim' : '';
+    var prop = function (ic, rot, val) { return val ? '<div class="gv-pr"><dt><span class="ms" aria-hidden="true">' + ic + '</span>' + rot + '</dt><dd>' + val + '</dd></div>' : ''; };
+    var and = '<div class="gx-seg" role="group" aria-label="Andamento do vídeo">' + GV_ST.map(function (s, k) { return '<button data-gv="st" data-id="' + it.id + '" data-v="' + s[0] + '" class="' + (it.status === s[0] ? 'on' : '') + '" aria-pressed="' + (it.status === s[0]) + '">' + (k + 1) + '. ' + s[1] + '</button>'; }).join('') + '</div>';
+    var post = !r || !r.post ? '' : r.post.fora ? 'Postado (fora do período lido)' : r.post.link ? '<a href="' + esc(r.post.link) + '" target="_blank" rel="noopener">Postado em ' + ddmm(r.post.data) + '</a>' : 'Postado em ' + ddmm(r.post.data);
+    var gancho = g ? '<div class="gv-q"><span class="gv-ql">A frase dos 3 primeiros segundos <b>' + esc(g.id) + '</b></span><p>“' + esc(g.texto) + '”</p></div>' :
+      '<div class="gv-q vazio"><p>' + (it.gancho ? 'O gancho ' + esc(it.gancho) + ' foi apagado. Escolha outro em Editar.' : 'Nenhum gancho escolhido. Escolha um em Editar.') + '</p></div>';
+    return '<div class="gv-pk-bg' + an + '" data-gv="fechar"></div>' +
+      '<aside class="gv-pk' + an + '" role="dialog" aria-modal="true" aria-labelledby="gvPkT">' +
+      '<div class="gv-pkt"><button type="button" class="ibtn" data-gv="fechar" aria-label="Fechar"><span class="ms" aria-hidden="true">close</span></button>' +
+      '<span class="gv-crumb">' + (it.tipo === 'anuncio' ? 'Anúncios da página de cadastro' : 'Vídeos para gravar · semana de ' + ddmm(it.semana)) + '</span>' +
+      '<button type="button" class="gv-lk" data-gv="edit" data-id="' + it.id + '">Editar</button><button type="button" class="gv-lk del" data-gv="del" data-id="' + it.id + '">Apagar</button></div>' +
+      '<div class="gv-pkb"><span class="ms gv-pki" aria-hidden="true">' + (it.tipo === 'anuncio' ? 'campaign' : 'videocam') + '</span><h2 id="gvPkT">' + esc(it.titulo) + '</h2>' +
+      '<dl class="gv-props">' + prop('radio_button_checked', 'Andamento', and) +
+      prop('group', 'Para quem', '<span class="gx-tag ' + (it.etapa === 'fundo' ? 'o' : 'm') + '">' + esc(E[0]) + '</span> ' + esc(E[1])) +
+      prop('category', 'O que o vídeo faz', esc(GV_LINHA[it.linha] || it.linha || '')) +
+      prop('movie', 'Formato', esc(it.formato)) + prop('public', 'Onde publicar', esc(it.onde)) + prop('flag', 'Como terminar', esc(it.cta)) +
+      prop('calendar_today', 'Semana de gravar', ddmm(it.semana) + ' a ' + ddmm(addDays(it.semana, 6))) +
+      prop('photo_camera', 'No Instagram', post) + prop('insights', 'Resultado', v ? gvPill(v) : '') + '</dl>' +
+      '<h3>Gancho</h3>' + gancho +
+      '<h3>Roteiro</h3>' + (rot.length ? '<ol class="gv-rotl">' + rot.map(function (l) { return '<li><span>' + esc(l) + '</span></li>'; }).join('') + '</ol>' : '<p class="gv-na">Ainda sem roteiro. Escreva em Editar.</p>') +
       (it.obs ? '<p class="gv-obs"><b>Atenção:</b> ' + esc(it.obs) + '</p>' : '') +
-      '<div class="gv-st"><span class="gv-stl">Andamento</span><div class="gx-seg" role="group" aria-label="Andamento do vídeo">' + GV_ST.map(function (s, k) { return '<button data-gv="st" data-id="' + it.id + '" data-v="' + s[0] + '" class="' + (it.status === s[0] ? 'on' : '') + '" aria-pressed="' + (it.status === s[0]) + '">' + (k + 1) + '. ' + s[1] + '</button>'; }).join('') + '</div>' +
-      '<span class="gv-acts"><button class="gv-lk" data-gv="edit" data-id="' + it.id + '">Editar</button><button class="gv-lk del" data-gv="del" data-id="' + it.id + '">Apagar</button></span></div></div></article>';
+      (v ? '<h3>Resultado</h3><div class="gv-vres st-' + v.st + '"><span class="gv-ql">Resultado</span><div>' + gvPill(v) +
+        (v.por ? '<p>' + esc(v.por) + '</p>' : '') + (v.prox ? '<p class="gv-prox"><b>Próximo passo:</b> ' + esc(v.prox) + '</p>' : '') + '</div></div>' : '') +
+      '</div></aside>';
   }
 
   // formulário de vídeo ou de gancho; os valores ficam em S.gvForm.d (sobrevivem a um redesenho)
@@ -1610,8 +1706,8 @@ body[data-tela="gravacoes"] .filters{display:none}
   // topo: como usar a tela e o que cada termo quer dizer
   function gvGuia() {
     return '<section class="card gv-guia"><div><h3>Como usar</h3><ol>' +
-      '<li><b>Grave os 3 vídeos da semana.</b> Cada cartão diz o que falar, o formato e onde publicar.</li>' +
-      '<li><b>Marque o andamento</b> de cada vídeo: roteiro pronto, gravado, publicado.</li>' +
+      '<li><b>Grave os 3 vídeos da semana.</b> Clique num vídeo da tabela: abre a página dele com o gancho, o roteiro, o formato e onde publicar.</li>' +
+      '<li><b>Marque o andamento</b> na página do vídeo: roteiro pronto, gravado, publicado.</li>' +
       '<li><b>Ao subir um anúncio no Meta, ponha o código do gancho no nome</b>, por exemplo <code>[G1] Alvará no lixo</code>. O painel mostra sozinho se a frase está prendendo.</li>' +
       '<li><b>Todo dia, apareça nos Stories:</b> bastidor do atendimento, resultado de cliente e o convite "tenho vagas de reunião essa semana, link na bio".</li></ol></div>' +
       '<div><h3>O que significa</h3><dl>' +
@@ -1645,8 +1741,8 @@ body[data-tela="gravacoes"] .filters{display:none}
       '<button class="ibtn" data-gv="sem" data-v="7" aria-label="Próxima semana"><span class="ms" aria-hidden="true">chevron_right</span></button></div>';
     var anSem = S.gv.itens.filter(function (it) { return it.tipo === 'anuncio' && it.semana === sem; }).sort(function (a, b) { return a.ordem - b.ordem || a.id - b.id; });
     var pf = gvPlanoFeito(vs.concat(anSem), R, C, sem);
-    var videos = vs.map(function (it, k) { return gvVideo(it, G, k + 1, R[it.id]); }).join('') +
-      (falta ? '<button class="card gv-add" data-gv="novo" data-tipo="video"><span class="ms" aria-hidden="true">add</span>' + (vs.length ? 'Falta' + (falta > 1 ? 'm ' : ' ') + falta + (falta > 1 ? ' vídeos' : ' vídeo') + ' para completar os 3 da semana. Adicionar' : 'Nenhum vídeo nesta semana. Adicionar o primeiro') + '</button>' : '');
+    var videos = gvTabela(vs, G, R, { tipo: 'video', vazio: 'Nenhum vídeo nesta semana.',
+      novo: falta ? 'Novo vídeo · falta' + (falta > 1 ? 'm ' : ' ') + falta + (falta > 1 ? ' vídeos' : ' vídeo') + ' para completar os 3 da semana' : 'Novo vídeo' });
 
     // 2. ganchos: os em teste primeiro, depois os que funcionaram, por último os que não funcionaram
     var ordem = { testando: 0, testar: 1, validou: 2, nao: 3 };
@@ -1657,22 +1753,31 @@ body[data-tela="gravacoes"] .filters{display:none}
     // 3. anúncios da página (todas as semanas): os que faltam publicar primeiro
     var stO = { roteiro: 0, gravado: 1, publicado: 2 };
     var ads = S.gv.itens.filter(function (it) { return it.tipo === 'anuncio'; }).sort(function (a, b) { return (stO[a.status] - stO[b.status]) || a.semana.localeCompare(b.semana) || a.ordem - b.ordem; });
-    var cardAds = ads.map(function (it, k) { return gvVideo(it, G, 'A' + (k + 1), R[it.id]); }).join('') +
-      '<button class="card gv-add" data-gv="novo" data-tipo="anuncio"><span class="ms" aria-hidden="true">add</span>Adicionar anúncio da página</button>';
+    var cardAds = gvTabela(ads, G, R, { tipo: 'anuncio', prefixo: 'A', semana: true, vazio: 'Nenhum anúncio da página ainda.', novo: 'Novo anúncio da página' });
 
     return {
       html: T + gvGuia() +
-        gvSecao('Vídeos para gravar', 'Três por semana, para quem já segue a página (meio) e para quem está pronto para contratar (fundo).') + nav + pf + '<div class="gv-lista">' + videos + '</div>' +
+        gvSecao('Vídeos para gravar', 'Três por semana, para quem já segue a página (meio) e para quem está pronto para contratar (fundo). Clique num vídeo para abrir o que gravar.') + nav + videos + pf +
         gvSecao('Ganchos em teste', 'As frases de abertura que estamos testando. Quando um anúncio com o código vai ao ar, o resultado aparece aqui.',
           '<span class="gv-sx">' + n0(gs.length) + ' ganchos · ' + n0(nVal) + ' funcionaram <button class="gv-lk" data-gv="gnovo">+ Novo gancho</button></span>') + cardG +
         gvSecao('Anúncios da página de cadastro', 'Vídeos curtos para o anúncio que leva à página de cadastro. Falam com quem está insatisfeito com o contador. Se um der certo, vira post também.') +
-        '<div class="gv-lista">' + cardAds + '</div>' +
-        '<div id="gvFormBox">' + gvForm(G) + '</div>',
+        cardAds +
+        '<div id="gvFormBox">' + gvForm(G) + '</div>' + gvPagina(G, R),
       draw: function () {},
     };
   };
 
   function gvItem(id) { return S.gv && S.gv.ok ? S.gv.itens.filter(function (it) { return it.id === +id; })[0] : null; }
+  // abre/fecha a página do vídeo; ao fechar, o foco volta para o título na tabela
+  function gvAbrir(id) {
+    if (!gvItem(id)) return;
+    S.gvAberto = +id; S.gvPkAnim = true; render(true); S.gvPkAnim = false;
+    var x = document.querySelector('.gv-pk .ibtn'); if (x) x.focus({ preventScroll: true });
+  }
+  function gvFechar() {
+    var id = S.gvAberto; S.gvAberto = null; render(true);
+    var b = document.querySelector('.gv-tt[data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true });
+  }
   // liga (ou desliga, postId = '') o vídeo planejado ao post do Instagram; ligado = publicado
   async function gvLigar(id, postId) {
     var it = gvItem(id); if (!it) return;
@@ -1707,7 +1812,7 @@ body[data-tela="gravacoes"] .filters{display:none}
     if (!window.confirm(pergunta)) return;
     var r = await apiSend('DELETE', '/api/gravacoes?' + q);
     if (!r || !r.ok) { window.alert('Não apagou: ' + ((r && r.error) || 'erro no servidor')); return; }
-    S.gvForm = null; carregarGv(true);
+    S.gvForm = null; S.gvAberto = null; carregarGv(true);
   }
   async function gvStatus(id, st) {
     var it = gvItem(id); if (!it || it.status === st) return;
@@ -1800,7 +1905,10 @@ body[data-tela="gravacoes"] .filters{display:none}
     charts.forEach(function (c) { c.destroy(); }); charts = [];
     var J = janelas(), o = agrega(J.c0, J.c1), p = agrega(J.p0, J.p1), ws = semanas();
     var v = TELAS[S.tela](o, p, ws);
+    var pkb = document.querySelector('.gv-pkb'), pkSc = pkb ? pkb.scrollTop : 0; // a página aberta não volta ao topo a cada redesenho
     $('content').innerHTML = v.html;
+    pkb = document.querySelector('.gv-pkb'); if (pkb && !S.gvPkAnim) pkb.scrollTop = pkSc;
+    document.body.classList.toggle('gv-pk-on', !!pkb);
     v.draw();
     // avisos de fonte
     var notas = [];
@@ -1816,6 +1924,7 @@ body[data-tela="gravacoes"] .filters{display:none}
   function areaDe(t) { for (var k in AREAS) if (AREAS[k].indexOf(t) >= 0) return k; return 'marketing'; }
   function irPara(t) {
     S.tela = TELAS[t] ? t : 'resumo';
+    S.gvAberto = null;
     document.body.dataset.tela = S.tela;
     var area = AREAS[areaDe(S.tela)];
     document.querySelectorAll('#telas .view[data-t]').forEach(function (b) {
@@ -1864,8 +1973,10 @@ body[data-tela="gravacoes"] .filters{display:none}
     e.preventDefault();
     var a = b.dataset.gv, id = b.dataset.id, it, g;
     if (a === 'sem') { S.gvSem = addDays(S.gvSem || segunda(HOJE), +b.dataset.v); render(true); }
+    else if (a === 'abrir') gvAbrir(id);
+    else if (a === 'fechar') gvFechar();
     else if (a === 'st') gvStatus(id, b.dataset.v);
-    else if (a === 'edit') { it = gvItem(id); if (it) gvAbreForm('item', Object.assign({}, it)); }
+    else if (a === 'edit') { it = gvItem(id); S.gvAberto = null; if (it) gvAbreForm('item', Object.assign({}, it)); }
     else if (a === 'novo') gvAbreForm('item', { tipo: b.dataset.tipo || 'video', semana: S.gvSem || segunda(HOJE), etapa: 'fundo' });
     else if (a === 'del') { it = gvItem(id); if (it) gvApagar('item=' + it.id, 'Apagar "' + it.titulo + '"? Não dá para desfazer.'); }
     else if (a === 'gnovo') gvAbreForm('gancho', { etapa: 'fundo', status: 'testar' });
@@ -1897,7 +2008,7 @@ body[data-tela="gravacoes"] .filters{display:none}
     pop.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, rc.left - w / 2 + rc.width / 2)) + 'px';
     pop.style.top = (rc.bottom + 8) + 'px';
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechaPop(); });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (pop) fechaPop(); else if (S.gvAberto != null) gvFechar(); });
   window.addEventListener('scroll', fechaPop, { passive: true });
 
   if (!getToken()) location.href = '/login?volta=' + encodeURIComponent(location.pathname + location.hash);
