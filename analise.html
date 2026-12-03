@@ -112,6 +112,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #8CC4F2;outline-offset:2p
 .md-body{padding:22px 26px 26px}
 .md-eyebrow{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0077D9}
 .md-q{margin:0 0 16px;font-size:22px;line-height:1.25;font-weight:800;color:#062B52}
+.md-aviso{display:flex;gap:10px;align-items:flex-start;margin:-4px 0 16px;padding:12px 14px;border-radius:12px;background:#FFF6E5;border:1px solid #F5D49A;font-size:14px;line-height:1.45;color:#7A4B00}
+.md-aviso svg{flex:none;margin-top:1px}
 .md-opts{display:flex;flex-direction:column;gap:10px}
 .md-opts .fp-opt:disabled{cursor:default}
 .md-ok{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0;text-align:center}
@@ -385,6 +387,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     <div class="md-body" id="modalQuestion">
       <p class="md-eyebrow">Para finalizar, responda</p>
       <h3 class="md-q">Qual o faturamento mensal do seu Pet Shop?</h3>
+      <p class="md-aviso"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B26B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.01"/></svg><span><strong>Atenção:</strong> este diagnóstico é para pet shops que faturam <strong>a partir de R$50 mil por mês</strong>. Se o seu fatura menos que isso, ele ainda não é para você.</span></p>
       <div class="md-opts">
         <button type="button" class="fp-opt" data-fat="R$50 mil">R$50 mil</button>
         <button type="button" class="fp-opt" data-fat="R$100 mil">R$100 mil</button>
