@@ -81,11 +81,9 @@
       try { var p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (!(p.exp > Date.now())) throw 0; }
       catch (e) { sessionStorage.removeItem('vt_token'); }
     })();
-    // depois do login: a página que pediu o login (?volta=/gestao#gravacoes) ou a central
-    function destino() {
-      var v = new URLSearchParams(location.search).get('volta') || '';
-      return /^\/[a-z]/i.test(v) && !/^\/login/i.test(v) ? v : '/central';
-    }
+    // depois do login: sempre a central, a home do painel (pedido do dono em 03/12: "tudo deve levar pra home
+    // primeiro"). O ?volta= que as páginas mandam é ignorado de propósito.
+    function destino() { return '/central'; }
     if (sessionStorage.getItem('vt_token')) {
       window.location.replace(destino());
     }
