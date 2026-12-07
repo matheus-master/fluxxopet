@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Marketing e comercial · Fluxxo Pet</title>
+<title>Painel · Fluxxo Pet</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
 @font-face{font-family:Satoshi;font-weight:400;font-display:swap;src:url(/fonts/satoshi-400.woff2) format("woff2")}
@@ -366,20 +366,59 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
 .tp li{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}.tp li>div{grid-column:1/-1}.tp em{grid-column:1/-1;justify-self:start}}
 @media(max-width:620px){.av article{grid-template-columns:minmax(0,1fr);gap:0}.av article>img{height:220px;min-height:0}.av article>div{padding:20px}.mt{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dd b{font-size:13px}.dd>div{padding:0 1px}.tq .seg{width:100%}.tq .seg button{flex:1}}
+
+/* geral: as três respostas */
+.larga .w{max-width:1480px}
+.larga .v>.bl{margin-top:64px}.larga .v>.bl>h2{font-size:clamp(28px,3vw,40px)}
+.hero.ge{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.hero.ge>div{padding:48px 0 48px 56px;align-self:center}
+.hero.ge h2{color:#8CC8FF;font-size:clamp(20px,1.8vw,26px);font-weight:500;letter-spacing:-.01em;margin-bottom:14px}
+.hero.ge h1{font-size:clamp(34px,4.2vw,62px)}
+.hero.ge p{margin:18px 0 0;font-size:22px;max-width:640px}
+.hero.ge figure{min-height:330px}
+.ge-m{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;margin-top:22px}
+.ge-m li{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:22px}
+.ge-m li:not(:last-child):after{content:"";position:absolute;right:-19px;top:50%;width:10px;height:10px;margin-top:-5px;border:solid #8FA6BD;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.ge-m h3{font-size:18px}
+.ge-m b{font-size:40px;letter-spacing:-.03em;line-height:1.1;color:var(--n);margin-top:8px;white-space:nowrap}
+.ge-m small{font-size:16px;line-height:1.35;color:var(--mut);margin:4px 0 16px}
+.ge-m .pl{margin-top:auto}
+.ge-m .ru{background:var(--cob);border-color:var(--co);box-shadow:inset 0 0 0 1px var(--co)}.ge-m .ru b{color:#97240F}
+.pl.ve{background:var(--co);color:#fff;font-weight:700}
+.ge-q{margin-top:34px;font-size:22px}
+.ge-p{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:16px}
+.ge-p .big{font-size:48px}.ge-p .big small{font-size:17px;max-width:340px}
+.ge-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:24px}.ge-2.um{grid-template-columns:minmax(0,1fr)}
+.ge-a{background:var(--a2);color:#fff;border-radius:24px;padding:38px 40px;display:flex;flex-direction:column;gap:22px;justify-content:center}
+.ge-a h3{color:#fff;font-size:clamp(26px,2.4vw,34px)}.ge-a p{font-size:19px;line-height:1.45}
+.ge-dp{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}.ge-dp span{font-size:clamp(46px,5vw,76px);font-weight:700;letter-spacing:-.035em;line-height:1;white-space:nowrap}
+.ge-dp small{display:block;font-size:17px;font-weight:500;letter-spacing:0;margin-bottom:8px}.ge-dp svg{margin-bottom:14px}
+.ge-b .tr{min-height:26px}
+.ge-f{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+.ge-t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px}.ge-t p{margin-top:6px}
+.ge-t>i{width:52px;height:52px;border-radius:50%;background:var(--co);color:#fff;font:700 24px/52px Satoshi,sans-serif;text-align:center}.ge-t>i.c{width:40px;height:40px;background:var(--sky);color:var(--n);font-size:19px;line-height:40px}
+.ge-1{padding:32px}.ge-1 .ge-t h3{font-size:clamp(24px,2.2vw,30px)}
+.ge-1 h4{margin:24px 0 6px;font-size:17px;font-weight:700;color:var(--n)}
+.ge-l{margin-top:14px}.ge-l:empty{display:none}.ge-f .tick{margin-top:16px}
+.ge-d{display:grid;gap:18px}.ge-d .nota{margin:0}.ge-d .ge-l{margin-left:58px}
+@media(max-width:1180px){.ge-m{grid-template-columns:minmax(0,1fr);gap:24px}.ge-m li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:16px 20px}.ge-m b{grid-column:2;grid-row:1/3;font-size:32px;margin:0}.ge-m small{margin:0}.ge-m .pl{grid-column:1/-1;justify-self:start;margin-top:8px}
+.ge-m li:not(:last-child):after{right:auto;left:50%;top:auto;bottom:-15px;margin:0 0 0 -5px;transform:rotate(135deg)}.ge-2,.ge-f{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hero.ge{grid-template-columns:minmax(0,1fr)}.hero.ge>div{padding:32px 26px 0}.hero.ge figure{min-height:210px}.hero.ge p{font-size:19px}.larga .v>.bl{margin-top:48px}}
+@media(max-width:620px){.ge-a{padding:28px 24px}.ge-1{padding:22px 20px}.ge-t{gap:14px}.ge-t>i{width:40px;height:40px;font-size:19px;line-height:40px}.ge-d .ge-l{margin-left:0}.ge-dp{gap:8px 16px}.ge-dp svg{width:34px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="w"><a class="lg" href="#resumo"><img src="/img/painel/logo.webp" alt="Fluxxo Pet" width="118" height="43"></a>
-<nav aria-label="Partes do painel"><a href="#resumo">Resumo</a><a href="#marketing">Marketing</a><a href="#trafego">Tráfego</a><a href="#comercial">Comercial</a><a href="#fazer">O que fazer</a></nav>
+<header class="top"><div class="w"><a class="lg" href="#geral"><img src="/img/painel/logo.webp" alt="Fluxxo Pet" width="118" height="43"></a>
+<nav aria-label="Partes do painel"><a href="#geral">Geral</a><a href="#marketing">Marketing</a><a href="#trafego">Tráfego</a><a href="#comercial">Comercial</a><a href="#fazer">O que fazer</a></nav>
 <span class="ctl"><a href="/central">Voltar à central</a></span></div></header>
 
 <main class="w">
 
-<section class="v" id="resumo">
- <div class="hero"><div><h1 id="h-t">Lendo seus números</h1><p id="h-p" role="status">O ActiveCampaign pode levar até um minuto para responder.</p><a class="btn w2" href="#comece">Ver o que fazer primeiro</a></div><figure><img src="/img/painel/luna.webp" alt="Luna, a mascote da Fluxxo Pet"></figure></div>
- <div class="bl"><h2>Para cada 100 leads que chegam</h2><div id="cem"></div></div>
- <div class="bl" id="comece"><h2>Comece por aqui</h2><p>O que mais pesa agora, em ordem. As caixas zeram toda segunda-feira.</p><div id="passos"></div></div>
- <div class="bl"><h2>O que os números mostram</h2><p>Últimos 30 dias, comparados com os 30 anteriores.</p><div class="g g3" id="minis"></div></div>
+<section class="v" id="geral">
+ <div class="hero ge"><div><h2>Onde está o problema do seu negócio?</h2><h1 id="h-t">Lendo seus números</h1><p id="h-p" role="status">O ActiveCampaign pode levar até um minuto para responder.</p></div><figure><img src="/img/painel/luna.webp" alt="Luna, a mascote da Fluxxo Pet"></figure></div>
+ <div id="g-mapa"></div>
+ <div class="bl"><h2>Qual mudança tem o maior impacto agora?</h2><div id="g-mud"></div></div>
+ <div class="bl" id="comece"><h2>O que fazer primeiro?</h2><div id="g-faz"></div></div>
  <div class="nx"><a class="btn" href="#marketing">Próximo: marketing</a></div>
 </section>
 
@@ -424,6 +463,7 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
   <div class="cd g">
   <details class="faq"><summary>As fontes</summary><ul><li><b>Leads:</b> cadastros do site que faturam R$ 50 mil ou mais por mês.</li><li><b>Dinheiro dos anúncios:</b> sua conta no Meta.</li><li><b>Reuniões, propostas e vendas:</b> ActiveCampaign.</li><li><b>Cliques no WhatsApp:</b> medidos na sua página.</li></ul></details>
   <details class="faq"><summary>Como eu conto</summary><ul><li><b>Faltou:</b> a reunião tem a anotação "lead não compareceu". Sem a anotação, conta como feita.</li><li><b>Parado:</b> negócio aberto que ainda está na primeira etapa, um dia ou mais depois de chegar.</li><li><b>Venda:</b> negócio na etapa Boas vindas. A data é o dia em que alguém moveu o negócio.</li><li><b>Custo por lead:</b> gasto da campanha de cadastro dividido pelos leads que vieram de anúncio.</li></ul></details>
+  <details class="faq"><summary>Como eu acho o problema</summary><ul><li>Comparo cada parte com o que ela já foi: os últimos 30 dias com os 60 dias antes.</li><li>Para marcar reunião, só conto leads que chegaram há 7 dias ou mais. Para fechar, uso 90 dias.</li><li>O valor da venda eu comparo com a sua meta.</li><li>O problema é a parte que, voltando ao normal, mais aumenta suas vendas. É uma conta, não uma promessa.</li></ul></details>
   <details class="faq"><summary>O que este painel não vê</summary><ul><li>Reunião marcada fora do ActiveCampaign.</li><li>Conversa no WhatsApp: ele sabe quem clicou, não o que foi dito.</li><li>Venda que ninguém lançou.</li></ul></details>
   </div></div>
  <p class="rod"><span id="hora"></span><button class="cp" id="atu" type="button">Atualizar agora</button><a href="/gestao#marketing">Ver o painel completo</a><a href="/central">Voltar à central</a></p>
@@ -453,12 +493,12 @@ function seg(d){return soma(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7))}
 
 /* telas */
 function go(top){
- var h=location.hash.slice(1),t=h&&document.getElementById(h),v=t&&t.closest('.v')||$('#resumo');
+ var h=location.hash.slice(1),t=h&&document.getElementById(h),v=t&&t.closest('.v')||$('#geral');
  all('.v').forEach(function(x){x.classList.toggle('on',x===v)});
  all('.top nav a').forEach(function(a){
   var on=a.getAttribute('href')==='#'+v.id;
   if(on){a.setAttribute('aria-current','page');var nv=a.parentNode;nv.scrollLeft=a.offsetLeft-nv.offsetLeft-60}else a.removeAttribute('aria-current')});
- document.body.classList.toggle('cheia',v.id==='trafego');if(v.id==='trafego')abreT();
+ document.body.classList.toggle('cheia',v.id==='trafego');document.body.classList.toggle('larga',v.id==='geral');if(v.id==='trafego')abreT();
  if(t&&t!==v)t.scrollIntoView();else if(top!==false)window.scrollTo(0,0)}
 window.addEventListener('hashchange',go);
 var SV='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#4F6278" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 5 5 5-5"/></svg>';
@@ -546,63 +586,119 @@ function barras(l,fmt,folga){
   return '<div><span class="nmx"><b>'+x.t+'</b></span><span class="tr"><i style="width:calc('+(x.v/mx).toFixed(4)+' * (100% - '+(folga||130)+'px));background:'+(x.ruim?'var(--co)':'var(--a)')+'"></i><b>'+fmt(x.v)+(x.d?'<small>'+x.d+'</small>':'')+'</b></span></div>'}).join('')+'</div>'}
 function dez(p){return Math.round(p*10)}
 
-/* diagnóstico: qual é o gargalo agora */
-function diag(){
- var a=conta(D30,HOJE),b=conta(A30,A1),x=neg(D30,HOJE),y=neg(A30,A1),r=pess(D30,HOJE),s=pess(A30,A1),
-  ax=x.length?x.filter(marcou).length/x.length:0,ay=y.length?y.filter(marcou).length/y.length:0,
-  nv=S.ac.fechamentos.filter(function(f){return f.data>=D30&&!f.aprox}).length,k,t;
- if(b>=10&&a<b*.7){k='leads';t='Estão chegando menos leads.'}
- else if(x.length>=10&&y.length>=10&&ax<ay*.6){k='reuniao';t='Os leads chegam. As reuniões, não.'}
- else if(r.f+r.v>=5&&r.f/(r.f+r.v)>=.4){k='falta';t='Muita gente marca e não aparece.'}
- else if(r.v>=5&&!nv){k='venda';t='As reuniões acontecem. Falta fechar.'}
- else{k='ok';t='O caminho está andando.'}
- return{k:k,t:t,a:a,b:b,r:r,s:s,ax:ax,ay:ay,fut:agenda()}}
-
-/* ações, da mais urgente para a menos. c: 0 hoje, 1 esta semana, 2 sempre */
+/* ações: primeiro a que ataca o problema. c: 0 hoje, 1 esta semana, 2 sempre */
 function acoes(){
- var L=listas(),o=[],g=L.par.filter(function(x){return cem(x.fat)}).length;
+ var L=listas(),o=[],D=motor(),g=L.par.filter(function(x){return cem(x.fat)}).length;
  if(L.pro.length)o.push({k:'pro',c:0,l:'pro',t:'Cobre '+(L.pro.length===1?'a proposta aberta':'as '+L.pro.length+' propostas abertas'),p:'É quem está mais perto de fechar. A mais esquecida não muda há <b>'+pl(dif(L.pro[0].mexido,HOJE),'dia','dias')+'</b>.'});
  if(L.par.length)o.push({k:'par',c:0,l:'par',t:'Chame '+(L.par.length===1?'o lead parado':'os '+L.par.length+' leads parados'),p:'Chegaram nos últimos 30 dias e não saíram da primeira etapa. <b>'+g+'</b> '+(g===1?'fatura':'faturam')+' R$\u00a0100 mil ou mais.'});
  if(L.fal.length)o.push({k:'fal',c:0,l:'fal',t:'Remarque com quem faltou',p:'<b>'+pl(L.fal.length,'pessoa faltou','pessoas faltaram')+'</b> nos últimos 60 dias e ninguém remarcou.'});
  if(!agenda())o.push({k:'age',c:1,l:'par',t:'Coloque reuniões na agenda',p:'Não há <b>nenhuma</b> marcada no ActiveCampaign daqui para frente.'});
  if(L.ant.length)o.push({k:'ant',c:1,l:'ant',t:'Retome os leads grandes antigos',p:'<b>'+L.ant.length+'</b> com R$\u00a0100 mil ou mais, parados há mais de um mês.'});
- return o}
+ if(D.k==='leads')o.push({k:'anu',c:0,h:'#trafego',ht:'Ver o tráfego',t:'Teste um anúncio novo',p:'Estão chegando menos leads do que o normal.'});
+ if(D.k==='valor')o.push({k:'prc',c:0,h:'#comercial',ht:'Ver as vendas',t:'Use o valor da meta na próxima proposta',p:'A meta é <b>'+rs(D.P.valor.y)+'</b> por venda. Hoje a média é '+rs(D.P.valor.x)+'.'});
+ var q={marcar:'par,pro,fal',aparecer:'fal,par,pro',leads:'anu,par,pro',valor:'prc,pro,par'}[D.k]||'pro,par,fal',ix=function(x){var i=q.split(',').indexOf(x.k);return i<0?9:i};
+ return o.map(function(x,i){return[ix(x),i,x]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(x){return x[2]})}
 function fixas(){
- var d=diag(),o=[];
- if(d.k==='reuniao'||d.k==='falta'||!d.fut)o.push({k:'ver',c:1,t:'Não aumente a verba dos anúncios',p:'Mais lead não resolve enquanto o comercial não anda.'});
+ var d=motor().k,o=[];
+ if(d==='marcar'||d==='aparecer'||!agenda())o.push({k:'ver',c:1,t:'Não aumente a verba dos anúncios',p:'Mais lead não resolve enquanto o comercial não anda.'});
  return o.concat([{k:'lan',c:2,t:'Lance cada venda no dia em que fechar',p:'Com o valor certo. Sem isso, a meta do mês fica errada.'},
   {k:'q4',c:2,t:'Marque a reunião em até 4 dias',p:'Quem espera mais costuma faltar mais.'},
   {k:'ano',c:2,t:'Anote quem faltou',p:'Na tarefa da reunião, escreva "lead não compareceu".'}])}
 
-function resumo(){
- if(S.ac&&S.leads){
-  var d=diag(),u=dez(d.ax);
-  $('#h-t').textContent=d.t;
-  $('#h-p').textContent=(d.k==='reuniao'?pl(d.a,'lead chegou','leads chegaram')+' nos últimos 30 dias. De cada 10, só '+u+' '+(u===1?'marcou':'marcaram')+' reunião. Nos 30 dias antes, eram '+dez(d.ay)+'.'
-   :'Nos últimos 30 dias: '+pl(d.a,'lead','leads')+' e '+pl(d.r.t,'pessoa com reunião','pessoas com reunião')+'. Antes: '+d.b+' e '+d.s.t+'.')+(d.fut?'':' E não há nenhuma na agenda.')}
+/* geral: onde está o problema. Cinco partes do caminho; cada uma é comparada com o que ela já foi
+   (o valor da venda, com a meta). g = quantas vezes as vendas cresceriam se só essa parte voltasse ao normal.
+   Queda que pode ser acaso (amostra pequena) não conta. */
+function caiu(a,b){var p=(a.q+b.q)/(a.t+b.t),e=Math.sqrt(p*(1-p)*(1/a.t+1/b.t));return e>0&&(b.q/b.t-a.q/a.t)/e>=1.3}
+function parte(k,a,b,mn){
+ if(a.t<mn||b.t<mn)return{k:k,g:1,pouco:1,q:a.q,t:a.t};
+ var x=a.q/a.t,y=b.q/b.t;
+ return{k:k,x:x,y:y,q:a.q,t:a.t,g:caiu(a,b)?Math.min(5,y/(x||.5/a.t)):1,sub:caiu(b,a)}}
+function motor(){
+ var A90=soma(HOJE,-89),tx=function(l){return{t:l.length,q:l.filter(marcou).length}},re=function(r){return{t:r.v+r.f,q:r.v}},P={},o;
+ var a=conta(D30,HOJE),b=conta(A90,A1)/2;
+ P.leads={k:'leads',x:a,y:b,g:b>=10&&a<b*.8?Math.min(5,b/(a||1)):1,pouco:b<10,sub:a>b*1.2};
+ /* só leads que já tiveram ao menos 7 dias para marcar */
+ P.marcar=parte('marcar',tx(neg(soma(HOJE,-36),soma(HOJE,-7))),tx(neg(soma(HOJE,-96),soma(HOJE,-37))),10);
+ P.aparecer=parte('aparecer',re(pess(D30,HOJE)),re(pess(A90,A1)),5);
+ var cl={},s15=soma(HOJE,-15),u={t:0,q:0},w={t:0,q:0};
+ S.ac.fechamentos.forEach(function(f){cl[String(f.deal)]=1});
+ S.ac.negocios.forEach(function(x){if(FE[x.st])cl[x.id]=1});
+ Object.keys(M).forEach(function(id){var m=M[id];if(!m.v||m.fim>s15)return;var z=m.fim>=A90?u:w;z.t++;if(cl[id])z.q++});
+ P.fechar=parte('fechar',u,w,8);
+ var mt=S.metas&&S.metas.metas.filter(function(m){return m.ym<=HOJE.slice(0,7)}).pop(),ok=S.ac.fechamentos.filter(function(f){return f.valor>0}),f9=ok.filter(function(f){return f.data>=D90});
+ if(f9.length<3)f9=ok;
+ var md=f9.length?f9.reduce(function(t,f){return t+f.valor},0)/f9.length:0,tk=mt&&mt.ticket||0;
+ P.valor={k:'valor',x:md,y:tk,vs:f9,g:md&&tk>md?Math.min(5,tk/md):1,pouco:f9.length<3||!tk,sub:tk&&md>tk*1.1};
+ if(P.valor.pouco)P.valor.g=1;
+ o=['leads','marcar','aparecer','fechar','valor'].map(function(k){return P[k]});
+ var m=o.reduce(function(p,q){return q.g>p.g?q:p});
+ return{k:m.g>=1.25?m.k:'ok',P:P,o:o,m:m}}
+function pc(v){return Math.round(v*100)}
+function vz(g){return g>=5?'5 vezes ou mais':g.toFixed(1).replace('.',',').replace(',0','')+(g<2?' vez':' vezes')}
+function demora(){
+ var g=[[0,0],[0,0]];
+ S.ac.negocios.forEach(function(x){var m=M[x.id];if(!m||m.ini<D90||!(m.v||m.f))return;var d=dif(x.criado,m.v?m.fim:m.ini);if(d<0)return;var q=g[d<=4?0:1];q[0]++;if(!m.v)q[1]++});
+ g.ok=g[0][0]>=4&&g[1][0]>=4&&g[0][1]/g[0][0]<g[1][1]/g[1][0];return g}
+/* a resposta de cada problema: título, frase e a mudança (de, para, o quê) */
+function resposta(D){
+ var P=D.P,m=P.marcar,a=P.aparecer,f=P.fechar,v=P.valor,l=P.leads;
+ return{
+  leads:function(){return['Chegam poucos leads.','Vieram '+n(l.x)+' nos últimos 30 dias. O normal era '+n(l.y)+' por mês.','Trazer mais leads',n(l.x),n(l.y),'leads por mês']},
+  marcar:function(){return['Os leads chegam, mas não marcam reunião.','De cada 100 leads, '+(m.q?pl(pc(m.x),'marca','marcam'):'nenhum marcou')+'. Antes eram '+pc(m.y)+'.','Fazer os leads marcarem reunião',n(l.x*m.x),n(l.x*m.y),'reuniões por mês, com os mesmos leads']},
+  aparecer:function(){return['A reunião é marcada, mas a pessoa não aparece.','De '+pl(a.t,'pessoa','pessoas')+' com horário, '+(a.q?pl(a.q,'apareceu','apareceram'):'nenhuma apareceu')+'. Antes vinham '+pc(a.y)+' de cada 100.','Fazer as pessoas aparecerem',n(a.q),n(a.t*a.y),'reuniões feitas por mês']},
+  fechar:function(){return['A reunião acontece, mas a venda não fecha.','De cada 100 pessoas que fizeram reunião, '+(f.q?pl(pc(f.x),'fechou','fecharam'):'nenhuma fechou')+'. Antes eram '+pc(f.y)+'.','Fechar mais de quem já fez reunião',pc(f.x),pc(f.y),'vendas a cada 100 reuniões']},
+  valor:function(){return['Você vende por menos do que planejou.','Sua venda média é de '+rs(v.x)+'. A meta é '+rs(v.y)+'.','Subir o valor de cada venda',rs(v.x),rs(v.y),'por venda']},
+  ok:function(){return['Nenhuma parte piorou.','Seus números estão parecidos com os de antes.','Fechar o que já está aberto']}
+ }[D.k]()}
+function provas(D){
+ var o=[],L=listas(),c=function(b,s){o.push([b,s])},k=D.k,g;
+ if(k==='marcar'){
+  if(L.par.length)c(n(L.par.length),'leads dos últimos 30 dias ainda estão na primeira etapa');
+  var z=neg('2026-10-28',soma(HOJE,-7)),s=z.filter(function(x){return x.clicou}),t=z.filter(function(x){return !x.clicou}),sm=s.filter(marcou).length,tm=t.filter(marcou).length;
+  if(s.length>=8&&t.length>=8&&caiu({t:t.length,q:tm},{t:s.length,q:sm}))c(sm+' de '+s.length,'marcaram quando clicaram no WhatsApp. Sem clicar, '+tm+' de '+t.length);
+  g=agenda();c(g?n(g):'Zero',g===1?'reunião na agenda daqui para frente':'reuniões na agenda daqui para frente')}
+ if(k==='aparecer'){
+  g=demora();if(g.ok){c(g[0][1]+' de '+g[0][0],'faltaram quando a reunião foi em até 4 dias');c(g[1][1]+' de '+g[1][0],'faltaram quando demorou 5 dias ou mais')}
+  if(L.fal.length)c(n(L.fal.length),L.fal.length===1?'pessoa faltou e ninguém remarcou':'pessoas faltaram e ninguém remarcou')}
+ if(k==='leads'){
+  c(n(conta(D30,HOJE,deAnuncio)),'vieram de anúncio. Antes eram '+n(conta(soma(HOJE,-89),A1,deAnuncio)/2)+' por mês');
+  g=function(x){return cem(x.faixa)};c(n(conta(D30,HOJE,g)),'faturam 100 mil ou mais. Antes eram '+n(conta(soma(HOJE,-89),A1,g)/2)+' por mês')}
+ if(k==='fechar'&&L.pro.length){c(n(L.pro.length),L.pro.length===1?'proposta esperando resposta':'propostas esperando resposta');c(pl(dif(L.pro[0].mexido,HOJE),'dia','dias'),'sem mudança na mais esquecida')}
+ if(k==='valor'){g=D.P.valor;c(g.vs.filter(function(f){return f.valor<g.y}).length+' de '+g.vs.length,'vendas ficaram abaixo da meta de '+rs(g.y))}
+ return o}
+
+function geral(){
+ var D;
+ if(S.ac&&S.leads){D=motor();var r=resposta(D);$('#h-t').textContent=r[0];$('#h-p').textContent=r[1]}
  else if(E.ac||E.leads){$('#h-t').textContent='Uma parte não respondeu';$('#h-p').textContent='Não deu para ler '+QUEM[E.ac?'ac':'leads']+' agora. Tente de novo mais abaixo.'}
- bloco('#cem',['ac'],function(){
-  var x=neg(D90,HOJE),t=x.length;if(!t)return '<div class="cd g">Nenhum lead nos últimos 90 dias.</div>';
-  var c=x.filter(function(q){return FE[q.st]}).length,f=x.filter(function(q){return fez(q)&&!FE[q.st]}).length,m=x.filter(function(q){return marcou(q)&&!fez(q)&&!FE[q.st]}).length;
-  var p=function(q){return q?Math.max(1,Math.round(q/t*100)):0},a=[p(c),p(f),p(m)],r=100-a[0]-a[1]-a[2],i,dt='';
-  for(i=0;i<100;i++)dt+='<i class="'+(i<a[0]?'g1':i<a[0]+a[1]?'g2':i<a[0]+a[1]+a[2]?'g3':'')+'"></i>';
-  var li=function(k,v,s){return '<li><i class="'+k+'"></i><b>'+v+'</b><span>'+s+'</span></li>'};
-  return '<div class="cd cem g"><div class="dots" role="img" aria-label="De 100 leads: '+a[0]+' viraram clientes, '+a[1]+' fizeram reunião, '+a[2]+' marcaram e não vieram, '+r+' não marcaram">'+dt+'</div><ul class="leg">'
-   +li('g1',a[0],a[0]===1?'virou cliente':'viraram clientes')+li('g2',a[1],'fizeram reunião e ainda não fecharam')+li('g3',a[2],'marcaram reunião e ainda não vieram')+li('',r,'nem chegaram a marcar')
-   +'</ul></div><p class="mut" style="margin-top:12px">Conta dos '+t+' leads do site que chegaram nos últimos 90 dias. '+pl(c,'virou cliente','viraram clientes')+'.</p>'});
- bloco('#passos',['ac','leads'],function(){
-  var o=acoes().slice(0,3);
-  if(!o.length)return '<div class="cd g"><h3>Nada urgente agora</h3><p>Ninguém parado e nenhuma proposta esperando.</p></div>';
-  return '<ol class="g g3 ps">'+o.map(function(a){return '<li class="cd"><h3>'+a.t+'</h3><p>'+a.p+'</p><a class="lk" href="#chamar" data-ir="'+a.l+'">Ver a lista</a><label class="tick"><input type="checkbox" data-k="'+a.k+'">Já fiz</label></li>'}).join('')+'</ol>'});
- bloco('#minis',['ac','leads','meta'],function(){
-  var d=diag(),m=gasto(),an=conta(D30,HOJE,deAnuncio),ap=conta(A30,A1,deAnuncio),c=an?m.leadsSpend/an:0,cp=ap&&S.meta.prev?S.meta.prev.leadsSpend/ap:0;
-  var mb=function(t,v,x,mx,k){return '<div class="mb"><span>'+t+' <b>'+v+'</b></span><i class="'+k+'" style="width:'+Math.max(2,x/mx*100)+'%"></i></div>'};
-  var ca=function(t,a,b,f,h,l,ruim){var mx=Math.max(a,b)||1;return '<article class="cd mini"><h3>'+t+'</h3><div class="gx">'+mb('Antes',f(b),b,mx,'')+mb('Agora',f(a),a,mx,ruim?'r':'f')+'</div><a class="lk" href="'+h+'">'+l+'</a></article>'};
-  var fr=function(a,b,x,y,z){return quase(a,b)?x:a>b?y:z};
-  return ca(fr(d.a,d.b,'Chegam quase os mesmos leads','Chegam mais leads','Chegam menos leads'),d.a,d.b,n,'#marketing','Ver o marketing',d.a<d.b*.8)
-   +ca(fr(c,cp,'O lead custa quase o mesmo','O lead ficou mais caro','O lead ficou mais barato'),c,cp,rs,'#marketing','Ver o custo',c>cp*1.2)
-   +ca(fr(d.ax,d.ay,'Os leads marcam como antes','Mais leads marcam reunião','Menos leads marcam reunião'),Math.round(d.ax*100),Math.round(d.ay*100),function(v){return v+' de cada 100'},'#comercial','Ver o comercial',d.ax<d.ay*.8)});
+ bloco('#g-mapa',['ac','leads'],function(){
+  var P=D.P,T={leads:'Chegam leads',marcar:'Marcam reunião',aparecer:'Aparecem',fechar:'Fecham',valor:'Valor da venda'},po='Poucos dados',
+   V={leads:[n(P.leads.x),'em 30 dias. Antes, '+n(P.leads.y)],valor:[P.valor.x?rs(P.valor.x):po,P.valor.y?'em média. A meta é '+rs(P.valor.y):'em média']};
+  ['marcar','aparecer','fechar'].forEach(function(k){var p=P[k];V[k]=p.pouco?[p.q+' de '+p.t,'ainda é pouco para comparar']:[pc(p.x)+'%',p.q+' de '+p.t+'. Antes, '+pc(p.y)+'%']});
+  var pv=provas(D);
+  return '<ol class="ge-m">'+D.o.map(function(p){
+   var c=p.k===D.k?'ru':p.g>=1.25?'am':p.pouco?'':p.sub?'bo':'',s={ru:'O problema está aqui',am:'Atenção',bo:p.k==='valor'?'Acima da meta':'Melhorou'}[c]||(p.pouco?po:p.k==='valor'?'Perto da meta':'Estável');
+   return '<li class="cd '+c+'"><h3>'+T[p.k]+'</h3><b>'+V[p.k][0]+'</b><small>'+V[p.k][1]+'</small><span class="pl'+({ru:' ve',am:' am',bo:' gr'}[c]||'')+'">'+s+'</span></li>'}).join('')+'</ol>'
+   +(pv.length?'<h3 class="ge-q">Por que eu digo isso</h3><div class="ge-p">'+pv.map(function(x){return '<div class="cd"><div class="big">'+x[0]+'<small>'+x[1]+'</small></div></div>'}).join('')+'</div>':'')});
+ bloco('#g-mud',['ac','leads'],function(){
+  var r=resposta(D),N={leads:'Mais leads',marcar:'Mais gente marcar',aparecer:'Mais gente aparecer',fechar:'Mais gente fechar',valor:'Venda mais cara'},ok=D.k==='ok',
+   l=D.o.slice().sort(function(a,b){return b.g-a.g}),mx=l[0].g-1||1,pr=listas().pro.length;
+  var h='<article class="ge-a"><h3>'+r[2]+'</h3>'+(ok?'<p>'+(pr?pl(pr,'proposta está','propostas estão')+' na mesa. É o dinheiro mais perto de entrar.':'Siga no mesmo caminho e traga mais leads.')+'</p>'
+   :'<div class="ge-dp"><span><small>Hoje</small>'+r[3]+'</span>'+SETA+'<span><small>Pode ser</small>'+r[4]+'</span></div><p><b>'+r[5].replace(/^./,function(c){return c.toUpperCase()})+'.</b> '+(D.m.x?'Se o resto continuar igual, suas vendas podem chegar a '+vz(D.m.g).replace(' ou mais','')+' as de hoje.':'É onde você mais tem a ganhar.')+'</p>')+'</article>';
+  if(ok)return '<div class="ge-2 um">'+h+'</div>';
+  return '<div class="ge-2">'+h+'<div class="cd"><h3>Até onde cada mudança leva suas vendas</h3><p class="mut">Comparado com hoje, se a parte voltasse ao que já foi, ou chegasse à sua meta.</p><div class="bars ge-b">'
+   +l.map(function(p){var s=p.g>1.05;return '<div><span class="nmx"><b>'+N[p.k]+'</b></span><span class="tr">'+(s?'<i style="width:calc('+((p.g-1)/mx).toFixed(3)+' * (100% - 150px));background:'+(p===D.m?'var(--a2)':'#A9CBEB')+'"></i><b>'+(p.x?vz(p.g):'maior ganho')+'</b>':'<span class="mut">'+(p.pouco?'poucos dados':'sem ganho claro')+'</span>')+'</span></div>'}).join('')+'</div></div></div>'});
+ bloco('#g-faz',['ac','leads'],function(){
+  var o=acoes(),a=o[0],L=listas();
+  if(!a)return '<div class="cd g"><h3>Nada urgente agora</h3><p>Ninguém parado e nenhuma proposta esperando.</p></div>';
+  var lk=function(x,t){return x.l?'<a class="lk" href="#chamar" data-ir="'+x.l+'">'+t+'</a>':x.h?'<a class="lk" href="'+x.h+'">'+x.ht+'</a>':''},tk=function(x){return '<label class="tick"><input type="checkbox" data-k="'+x.k+'">Já fiz</label>'},
+   pe=a.l?L[a.l]:[],dp=o.slice(1,3);
+  return '<div class="ge-2 ge-f"><article class="cd ge-1"><div class="ge-t"><i>1</i><div><h3>'+a.t+'</h3><p>'+a.p+'</p></div></div>'
+   +(pe.length?'<h4>Comece por '+(pe.length===1?'esta pessoa':'estas pessoas')+'</h4><ol class="qm">'+pe.slice(0,5).map(function(x,i){return pessoa(x,i,a.l)}).join('')+'</ol>'+(pe.length>5?'<p class="ge-l">'+lk(a,'Ver todos os '+pe.length)+'</p>':''):'<p class="ge-l">'+lk(a,'Ver a lista')+'</p>')+tk(a)+'</article>'
+   +'<div class="ge-d">'+dp.map(function(x,i){return '<article class="cd"><div class="ge-t"><i class="c">'+(i+2)+'</i><div><h3>'+x.t+'</h3><p>'+x.p+'</p></div></div><p class="ge-l">'+lk(x,'Ver a lista')+'</p>'+tk(x)+'</article>'}).join('')
+   +(D.k==='marcar'||D.k==='aparecer'?'<div class="nota am"><b>Por enquanto, não aumente a verba dos anúncios.</b> Mais lead não resolve enquanto o comercial não anda.</div>':'')+'</div></div>'});
 }
+var SETA='<svg width="44" height="28" viewBox="0 0 44 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h38M30 4l11 10-11 10"/></svg>';
 
 function marketing(){
  bloco('#m-num',['meta','leads'],function(){
@@ -639,8 +735,8 @@ function marketing(){
 
 function comercial(){
  bloco('#c-num',['ac','leads'],function(){
-  var d=diag(),r=d.r,s=d.s,L=listas(),q=r.f+r.v,g=L.par.length;
-  $('#c-p').textContent=d.k==='ok'?'Os leads estão andando até a reunião.':d.k==='reuniao'?'O problema está antes da reunião: '+pl(g,'lead novo não saiu','leads novos não saíram')+' da primeira etapa.':d.k==='falta'?'O problema é a falta: '+r.f+' de '+q+' não apareceram.':d.k==='venda'?'O problema está depois da reunião: falta fechar.':'Chegam menos leads para trabalhar.';
+  var d=motor().k,r=pess(D30,HOJE),s=pess(A30,A1),L=listas(),q=r.f+r.v,g=L.par.length;
+  $('#c-p').textContent={ok:'Nenhuma parte piorou.',marcar:'O problema está antes da reunião: '+pl(g,'lead novo não saiu','leads novos não saíram')+' da primeira etapa.',aparecer:'O problema é a falta: '+r.f+' de '+q+' não apareceram.',fechar:'O problema está depois da reunião: falta fechar.',valor:'O problema é o valor: você vende por menos do que planejou.',leads:'Chegam menos leads para trabalhar.'}[d];
   return cartoes([['Tiveram reunião marcada',n(r.t),antes(r.t,s.t,n,true)],['Não apareceram',n(r.f),q?'De '+pl(q,'pessoa','pessoas')+' que já tinham horário':''],['Leads parados',n(g),'Na primeira etapa, nos últimos 30 dias'],['Propostas abertas',n(L.pro.length),'Esperando resposta']])});
  bloco('#c-cam',['ac'],function(){
   var x=neg(D90,HOJE),T=['Chegaram','Marcaram reunião','Fizeram a reunião','Receberam proposta','Viraram clientes'],i,w=1,pior=-1,
@@ -656,9 +752,7 @@ function comercial(){
   return '<div class="cd g"><div class="cols mes" style="margin-top:0;--n:'+l.length+'" role="img" aria-label="'+l.map(function(x){return x[0]+': '+x[1].v+' vieram, '+x[1].f+' faltaram'}).join('; ')+'">'
    +l.map(function(x){return '<div><b>'+x[1].t+'</b>'+(x[1].t?h('cz',x[1].a)+h('vm',x[1].f)+h('az',x[1].v):'<i class="ze"></i>')+'<span>'+x[0].slice(0,3)+'</span></div>'}).join('')+'</div><p class="nota'+(fut?'':' co')+'">'+(fut?'Na agenda: <b>'+pl(fut,'reunião','reuniões')+'</b>.':'<b>Nenhuma reunião na agenda.</b>')+(u?' A última foi em '+br(u.data)+'.':'')+'</p></div>'});
  bloco('#c-dem',['ac'],function(){
-  var g=[[0,0],[0,0]];
-  S.ac.negocios.forEach(function(x){var m=M[x.id];if(!m||m.ini<D90||!(m.v||m.f))return;var d=dif(x.criado,m.v?m.fim:m.ini);if(d<0)return;var q=g[d<=4?0:1];q[0]++;if(!m.v)q[1]++});
-  var ok=g[0][0]>=4&&g[1][0]>=4&&g[0][1]/g[0][0]<g[1][1]/g[1][0];
+  var g=demora(),ok=g.ok;
   $('#b-dem').style.display=ok?'':'none';if(!ok)return '';
   return '<div class="g g2">'+[['Até 4 dias',g[0]],['5 dias ou mais',g[1]]].map(function(x){return '<div class="cd"><h3>'+x[0]+'</h3><div class="big" style="margin-top:12px">'+x[1][1]+' de '+x[1][0]+'<small>não apareceram</small></div></div>'}).join('')+'</div>'});
  bloco('#c-met',['ac','metas'],function(){
@@ -685,6 +779,10 @@ function comercial(){
 /* quem chamar */
 function nome(x){return String(x.nome||'Sem nome').replace(/\s+[\u2014\u2013-]\s+/g,', ')}
 function zap(w){var d=String(w||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d.length>=12&&d.length<=13?'https://wa.me/'+d:''}
+function pessoa(x,i,lq){
+  var z=zap(x.wa),dd=dif(lq==='pro'?x.mexido:lq==='fal'?M[x.id].fim:x.criado,HOJE),q=lq==='pro'?'sem mudança há ':lq==='fal'?'faltou há ':'chegou há ';
+   return '<li><span class="p">'+(i+1)+'</span><div><b>'+esc(nome(x))+'</b><small>'+(x.fat?'<span class="pl'+(cem(x.fat)?' gr':'')+'">'+esc(x.fat.replace('R$','R$\u00a0'))+'</span>':'')+'<span>'+q+pl(dd,'dia','dias')+'</span>'
+    +(x.clicou&&lq==='par'?'<span>clicou no WhatsApp</span>':'')+(lq==='pro'&&x.valor?'<span>'+rs(x.valor)+'</span>':'')+'</small></div>'+(z?'<a class="zap" target="_blank" rel="noopener" href="'+z+'">Chamar</a>':'')+'</li>'}
 function lista(){
  var T=$('#q-seg');T.innerHTML='';
  bloco('#q-lis',['ac'],function(){
@@ -693,10 +791,7 @@ function lista(){
    var b=document.createElement('button');b.type='button';b.textContent=d[1]+' ('+L[d[0]].length+')';b.setAttribute('aria-pressed',st.q===d[0]);
    b.onclick=function(){st={q:d[0],t:false};lista()};T.appendChild(b)});
   var l=L[st.q];if(!l.length)return '<div class="cd" style="margin-top:18px">Ninguém nesta lista. Bom sinal.</div>';
-  return '<div class="cd" style="margin-top:18px"><ol class="qm">'+(st.t?l:l.slice(0,10)).map(function(x,i){
-   var z=zap(x.wa),dd=dif(st.q==='pro'?x.mexido:st.q==='fal'?M[x.id].fim:x.criado,HOJE),q=st.q==='pro'?'sem mudança há ':st.q==='fal'?'faltou há ':'chegou há ';
-   return '<li><span class="p">'+(i+1)+'</span><div><b>'+esc(nome(x))+'</b><small>'+(x.fat?'<span class="pl'+(cem(x.fat)?' gr':'')+'">'+esc(x.fat.replace('R$','R$\u00a0'))+'</span>':'')+'<span>'+q+pl(dd,'dia','dias')+'</span>'
-    +(x.clicou&&st.q==='par'?'<span>clicou no WhatsApp</span>':'')+(st.q==='pro'&&x.valor?'<span>'+rs(x.valor)+'</span>':'')+'</small></div>'+(z?'<a class="zap" target="_blank" rel="noopener" href="'+z+'">Chamar</a>':'')+'</li>'}).join('')
+  return '<div class="cd" style="margin-top:18px"><ol class="qm">'+(st.t?l:l.slice(0,10)).map(function(x,i){return pessoa(x,i,st.q)}).join('')
    +'</ol>'+(l.length>10?'<button class="more" type="button" id="q-mais">'+(st.t?'Mostrar só os 10 primeiros':'Mostrar todos os '+l.length)+'</button>':'')+'</div>'});
  var b=$('#q-mais');if(b)b.onclick=function(){st.t=!st.t;lista()}}
 
@@ -880,7 +975,7 @@ document.addEventListener('change',function(e){var k=e.target.dataset&&e.target.
 
 function tudo(){
  if(S.ac)prep();
- resumo();marketing();trafego();comercial();fazer();sync();
+ geral();marketing();trafego();comercial();fazer();sync();
  var g=S.ac&&S.ac.geradoEm;
  $('#hora').textContent=g?'ActiveCampaign lido em '+new Date(g).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':''}
 $('#atu').onclick=function(){var b=this;b.disabled=true;b.textContent='Lendo tudo de novo';lerTudo(true).then(function(){b.disabled=false;b.textContent='Atualizar agora'})};

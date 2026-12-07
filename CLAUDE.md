@@ -519,6 +519,9 @@ não vem definido. Contornar com:
 - Nome e telefone vêm de formulário aberto: passar sempre por `esc()` e `zap()`.
 - Texto: frases curtas, segunda pessoa, sem travessão, sem emoji, sem jargão. Fonte Satoshi e cores do dossiê.
 - O `/gestao` continua igual e tem o detalhe; o link fica no fim da aba "O que fazer".
+- Aba Geral (`#geral`, 2026-12-07): a primeira. Responde onde está o problema, qual mudança tem mais impacto e o que fazer primeiro.
+  - `motor()` compara cinco partes (leads, marcar, aparecer, fechar, valor) com o que elas já foram; o valor, com o ticket da meta. O problema é a de maior ganho (`g`), a partir de 1,25.
+  - Queda que pode ser acaso não conta (`caiu`). O texto do Comercial e a ordem de "O que fazer" seguem o mesmo `motor()`.
 - Aba Tráfego (`#trafego`, 2026-12-07): usa a largura toda da tela (`body.cheia`) e tem período de 7, 30 ou 90 dias. Só lê os dados quando abre.
   - Fontes: `/api/meta-trafego`, `/api/gestao-leads` e `/api/meta-detalhe` (públicos, anúncios, idade, gênero e lugar; só GET no Meta).
   - Leads são os do site (`utm_content` = anúncio, `utm_term` = público). Só idade, gênero e lugar usam a contagem do Meta.
