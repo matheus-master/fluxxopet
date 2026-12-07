@@ -297,7 +297,7 @@
 ## Central e login (`/central` → `central.html`)
 
 - Pedido do dono em 2026-12-01: o login não deve mais cair no /trafego. A **central** é a tela depois do login. Ela tem
-  só botões no meio: Marketing, Comercial e Conteúdo (para `/gestao#marketing`, `#comercial` e `#conteudo`) e CRM
+  só botões no meio: Marketing e Comercial (para `/painel#marketing` e `/painel#comercial`), Conteúdo (`/gestao#conteudo`) e CRM
   (para `/admin#crm`, incluído em 01/12). O `/admin` também pede login com `?volta=`.
 - O `login.html` manda para `?volta=` (só caminho interno, começando com `/` e uma letra) ou, sem ele, para `/central`.
   - O `/gestao` pede login com `/login?volta=<caminho + #aba>`. Assim, quem abre um link direto (ex.:

@@ -548,9 +548,9 @@ function marketing(){
  bloco('#m-pag',['pag'],function(){
   var e={};Object.keys(S.pag.paginas).forEach(function(p){var q=S.pag.paginas[p];Object.keys(q).forEach(function(k){e[k]=(e[k]||0)+q[k]})});
   var l=e.lead||0,w=Math.min(l,(e.wa_obrigado||0)+(e.wa_resultado||0)),t=l?dez(w/l):0,ruim=l>=10&&w/l<.4,
-   x=[['Visitaram a página',e.visita||0],['Começaram o cadastro',e.inicio||0],['Viraram lead',l],['Chamaram no WhatsApp',w]];
+   x=[['Visitaram a página',e.visita||0],['Começaram o cadastro',e.inicio||0],['Terminaram o cadastro',l],['Chamaram no WhatsApp',w]];
   return '<div class="cd g">'+barras(x.map(function(q,i){return{t:q[0],v:q[1],d:i?'de '+n(x[i-1][1]):'',ruim:i===3&&ruim}}))
-   +'<p class="nota'+(ruim?' co':'')+'">De cada 10 leads, <b>'+t+'</b> '+(t===1?'chama':'chamam')+' no WhatsApp.'+(HOJE<='2026-12-31'?' Em 7 de dezembro o botão voltou a aparecer logo depois do cadastro. Este número deve subir.':'')+'</p></div>'});
+   +'<p class="nota'+(ruim?' co':'')+'">De cada 10 que terminam, <b>'+t+'</b> '+(t===1?'chama':'chamam')+' no WhatsApp.'+(HOJE<='2026-12-31'?' Em 7 de dezembro o botão voltou a aparecer logo depois do cadastro. Este número deve subir.':'')+'</p></div>'});
  bloco('#m-fat',['leads'],function(){
   var F=[['R$50 mil',/^r\$ ?50/],['R$100 mil',/^r\$ ?100/],['R$200 mil',/^r\$ ?200/],['Mais de R$200 mil',/^mais de/]],t=conta(D30,HOJE),
    l=F.map(function(f){return{t:f[0].replace('R$','R$\u00a0'),v:conta(D30,HOJE,function(x){return f[1].test(norm(x.faixa))})}}),g=l[1].v+l[2].v+l[3].v;
