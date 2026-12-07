@@ -42,7 +42,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const desde = /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get('desde') || '') ? u.searchParams.get('desde') : DESDE;
   if (!env.AC_API_URL || !env.AC_API_TOKEN) return json({ ok: false, error: 'ActiveCampaign não configurado (AC_API_URL / AC_API_TOKEN)' });
   // "v" muda quando a regra muda, para não servir resposta antiga do cache
-  return comCache({ waitUntil, chave: u.origin + '/__cache/ac-funil?v=5&desde=' + desde, fresh: u.searchParams.get('fresh') === '1', gerar: () => montar(env, desde) });
+  return comCache({ waitUntil, chave: u.origin + '/__cache/ac-funil?v=6&desde=' + desde, fresh: u.searchParams.get('fresh') === '1', gerar: () => montar(env, desde) });
 }
 
 async function montar(env, desde) {
@@ -107,11 +107,16 @@ async function montar(env, desde) {
   if (lotes.length > cabem) avisos.push('Cruzamento parcial: ' + cabem * 100 + ' de ' + contatoIds.length + ' contatos lidos.');
   await emParalelo(lotes.slice(0, cabem), 3, async lote => {
     const d = await get('contacts?limit=100&' + lote.map(id => 'ids[]=' + id).join('&'));
-    (d.contacts || []).forEach(c => { contatos[c.id] = { email: (c.email || '').trim().toLowerCase(), fone: fone(c.phone) }; });
+    (d.contacts || []).forEach(c => { contatos[c.id] = { email: (c.email || '').trim().toLowerCase(), fone: fone(c.phone), tel: c.phone || '' }; });
   });
 
   // 5. leads do site
   let leads = [];
+  // clicou = chamou no WhatsApp depois do cadastro (etapas medidas na página, desde 28/10/26)
+  const clicaram = new Set();
+  try {
+    ((await env.DB.prepare("SELECT DISTINCT l.id FROM leads l JOIN funil_etapas f ON f.sid = l.session_id WHERE l.session_id != '' AND f.etapa IN ('wa_obrigado', 'wa_resultado')").all()).results || []).forEach(r => clicaram.add(r.id));
+  } catch (e) { /* sem a tabela de etapas: segue sem essa informação */ }
   try {
     leads = (await env.DB.prepare('SELECT id, email, whatsapp, faturamento, created_at FROM leads').all()).results || [];
   } catch (e) { avisos.push('Não consegui ler os leads do site: ' + e.message); }
@@ -138,6 +143,15 @@ async function montar(env, desde) {
     const l = leadDoContato(d.contact), f50 = l && acima50(l.faturamento) ? 1 : 0;
     const andou = (opStage.has(d.stage) || comReuniao.has(String(d.id))) ? 1 : 0;
     return { data: dia(d.cdate), op: f50 && andou ? 1 : 0, f50, andou, site: l ? 1 : 0, st: stageById[d.stage] ? stageById[d.stage].title : 'Etapa ' + d.stage };
+  });
+
+  // 5c. negócios um a um, para o /painel (listas de quem chamar e contas por lead): os abertos e os criados
+  //     desde a data inicial. mexido = última atualização; lead = id do lead do site (null = não veio do site).
+  const negocios = deals.filter(d => String(d.status) === '0' || dia(d.cdate) >= desde).map(d => {
+    const l = leadDoContato(d.contact), c = contatos[d.contact];
+    return { id: String(d.id), nome: d.title || '', st: stageById[d.stage] ? stageById[d.stage].title : null, aberto: String(d.status) === '0',
+      criado: dia(d.cdate), mexido: dia(d.mdate || d.cdate), valor: (+d.value || 0) / 100,
+      lead: l ? l.id : null, fat: l ? l.faturamento || null : null, wa: (l && l.whatsapp) || (c && c.tel) || null, clicou: l && clicaram.has(l.id) ? 1 : 0 };
   });
 
   // 6. etapa atual de cada negócio × lead do site
@@ -184,7 +198,7 @@ async function montar(env, desde) {
     etapas: Object.values(stageById).sort((a, b) => (a.group - b.group) || (a.order - b.order))
       .map(s => Object.assign({}, s, porEtapa[s.id] || { n: 0, site: 0, abertos: 0, fat: {} }, { fech: fechStage.has(s.id) })),
     reunioes, fechamentos,
-    criados,
+    criados, negocios,
     cruzamento: { negocios: deals.length, comLeadDoSite: comLead, leadsDoSite: leads.length, contatosLidos: Object.keys(contatos).length },
     conferencia: { tipoReuniao: tipoReuniao.map(t => t.title), etapasFechamento: [...fechStage].map(id => stageById[id] && stageById[id].title), etapasOportunidade: [...opStage].map(id => stageById[id] && stageById[id].title), tarefasLidas: tarefas.length, notasNoShow: comNotaNoShow, requisicoes: get.usadas() },
     avisos,

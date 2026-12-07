@@ -510,3 +510,11 @@ não vem definido. Contornar com:
 - Pedido do dono em 2026-12-07. Porta "Dossiê" na central; abre com o login do painel.
 - `dossie.html` é só a casca. O HTML fica no D1 (tabela `paginas`, slug `dossie`, migration 0020) e sai em `GET /api/dossie` (JWT).
 - **Este repositório é público: não commitar o conteúdo do dossiê.** Para atualizar, gravar o HTML novo na tabela `paginas`; não precisa de deploy.
+
+## Painel de marketing e comercial (`/painel` → `painel.html`)
+- Pedido do dono em 2026-12-07: marketing e comercial com o visual do dossiê, fácil de ler, com números que se atualizam sozinhos.
+- Só leitura, com o login do painel. Nenhum dado no HTML (repositório público): tudo vem de `/api/ac-funil` (campo `negocios`),
+  `/api/meta-trafego`, `/api/gestao-leads`, `/api/funil-pagina`, `/api/meta-anuncios` e `/api/metas`.
+- Nome e telefone vêm de formulário aberto: passar sempre por `esc()` e `zap()`.
+- Texto: frases curtas, segunda pessoa, sem travessão, sem emoji, sem jargão. Fonte Satoshi e cores do dossiê.
+- O `/gestao` continua igual e tem o detalhe; o link fica no fim da aba "O que fazer".
