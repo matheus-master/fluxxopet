@@ -13,6 +13,10 @@
   Cache-Control: no-store, no-cache, must-revalidate
   Pragma: no-cache
 
+/dossie
+  Cache-Control: no-store, no-cache, must-revalidate
+  Pragma: no-cache
+
 /central
   Cache-Control: no-store, no-cache, must-revalidate
   Pragma: no-cache

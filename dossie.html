@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dossiê de conteúdo · Fluxxo Pet</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <!-- Só a casca: o conteúdo fica no D1 (tabela paginas) e vem de /api/dossie com o login do painel.
+       Este repositório é público, então o texto do dossiê NÃO deve vir para cá. -->
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#37352F;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+    p{margin:0 20px 14px}
+    button{font:inherit;padding:9px 18px;border:1px solid #DEDDDA;border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+  </style>
+</head>
+<body>
+  <main><p id="msg" role="status">Abrindo o dossiê…</p><button id="de-novo" type="button" hidden>Tentar de novo</button></main>
+  <script>
+    (function () {
+      var t = sessionStorage.getItem('vt_token');
+      function entrar() { sessionStorage.removeItem('vt_token'); location.replace('/login?volta=' + encodeURIComponent('/dossie')); }
+      if (!t) return entrar();
+      document.getElementById('de-novo').onclick = function () { location.reload(); };
+      fetch('/api/dossie', { headers: { Authorization: 'Bearer ' + t }, cache: 'no-store' }).then(function (r) {
+        if (r.status === 401) { entrar(); return null; }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }).then(function (html) {
+        if (html == null) return;
+        document.open(); document.write(html); document.close();
+        var h = location.hash.slice(1);
+        if (h) setTimeout(function () { var e = document.getElementById(h); if (e) e.scrollIntoView(); }, 300);
+      }).catch(function () {
+        document.getElementById('msg').textContent = 'Não deu para abrir o dossiê agora.';
+        document.getElementById('de-novo').hidden = false;
+      });
+    })();
+  </script>
+</body>
+</html>

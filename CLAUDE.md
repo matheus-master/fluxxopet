@@ -505,3 +505,8 @@ Inventário conferido em 2026-08-06 via `wrangler pages secret list --project-na
 ⚠️ Em shell não-interativo o `cf-on` falha com "Profile not found" porque `$CF_TOKENS`
 não vem definido. Contornar com:
 `export CF_CONFIG="$HOME/.config/cloudflare"; export CF_TOKENS="$CF_CONFIG/tokens"`
+
+## Dossiê de conteúdo (`/dossie` → `dossie.html`)
+- Pedido do dono em 2026-12-07. Porta "Dossiê" na central; abre com o login do painel.
+- `dossie.html` é só a casca. O HTML fica no D1 (tabela `paginas`, slug `dossie`, migration 0020) e sai em `GET /api/dossie` (JWT).
+- **Este repositório é público: não commitar o conteúdo do dossiê.** Para atualizar, gravar o HTML novo na tabela `paginas`; não precisa de deploy.
