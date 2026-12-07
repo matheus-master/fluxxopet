@@ -120,6 +120,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #8CC4F2;outline-offset:2p
 .md-ok-ico{width:56px;height:56px;border-radius:50%;background:#E8F3FD;display:flex;align-items:center;justify-content:center}
 .md-ok-t{margin:0;font-size:22px;font-weight:800;color:#062B52}
 .md-ok-d{margin:0;max-width:330px;font-size:15px;line-height:1.55;color:#4A5275}
+.fp-cta.md-wa{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;background:#0B7A43;color:#fff;text-decoration:none;box-shadow:0 10px 24px -10px rgba(11,122,67,.6)}
+.fp-cta.md-wa:hover{background:#086236}
+.md-wa svg{flex:none}
+.fp-link.md-sim{display:block;margin:10px auto 0;text-decoration:underline;text-underline-offset:3px}
 .md-sim-t{margin:0 0 4px;font-size:22px;font-weight:800;color:#062B52;text-align:center}
 .md-sim-g{margin:0 0 18px;font-size:14px;line-height:1.5;color:#4A5275;text-align:center}
 .md-lbl{display:block;margin:0 0 6px;font-size:14px;font-weight:700;color:#062B52}
@@ -377,7 +381,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
   <span>© 2026 Fluxxo Pet</span>
 </div></footer>
 
-<!-- JANELA: faturamento → confirmação → simulador -->
+<!-- JANELA: faturamento → botão do WhatsApp → (opcional) simulador -->
 <div class="ov" id="overlay" role="dialog" aria-modal="true" aria-label="Diagnóstico">
   <div class="md">
     <div class="md-prog">
@@ -398,9 +402,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     <div class="md-body" id="modalSuccess" style="display:none">
       <div class="md-ok">
         <div class="md-ok-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0077D9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <p class="md-ok-t">Diagnóstico Confirmado!</p>
-        <p class="md-ok-d">Recebemos suas informações, <strong id="successName"></strong>. Enviaremos o resultado pelo WhatsApp em instantes.</p>
+        <p class="md-ok-t">Recebemos seus dados, <span id="successName"></span>!</p>
+        <p class="md-ok-d">Falta só um passo: chame a gente no WhatsApp para começar o seu diagnóstico.</p>
       </div>
+      <!-- O texto é o gatilho exato do fluxo do BotConversa (o mesmo do /obrigado e do /resultado). Não alterar:
+           qualquer palavra a mais e o bot não reconhece e não responde. -->
+      <a class="fp-cta md-wa" id="btnWa" href="https://wa.me/5571982346881?text=Ol%C3%A1!%20Tenho%20interesse%20na%20an%C3%A1lise" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Chamar no WhatsApp</a>
+      <button type="button" class="fp-link md-sim" id="btnSim">Simular meu imposto antes</button>
     </div>
     <div class="md-body" id="modalSimulator" style="display:none">
       <p class="md-sim-t">Simulador de Impostos</p>
@@ -415,7 +423,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 
 <script>
 // Formulário desta página = o da raiz (/): nome e e-mail → WhatsApp e pet shop → faturamento (janela)
-// → simulador → /resultado. Lead na /api/submit com pagina '/analise' (identificador no CRM). Mesmos eventos
+// → botão do WhatsApp (etapas "obrigado" = viu o botão e "wa_obrigado" = clicou) e, para quem quiser,
+// simulador → /resultado. Até 07/12/26 o simulador abria sozinho e o botão só aparecia no fim.
+// Lead na /api/submit com pagina '/analise' (identificador no CRM). Mesmos eventos
 // da raiz: Lead no passo do WhatsApp e pet shop, Lead<faixa> ao escolher o faturamento. "fx_pag" faz o
 // /resultado contar as etapas seguintes (simulador, resultado, wa_resultado) no funil desta página.
 (function () {
@@ -514,8 +524,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
       body: JSON.stringify({ nome: leadData.nome, petshop: leadData.petshop, whatsapp: leadData.whatsapp, email: leadData.email || '', faturamento: value, pagina: '/analise' })
     }).then(function (r) { return r.json(); }).then(function (res) { if (res && res.id) leadData.id = res.id; }).catch(function () {});
     setTimeout(function () { $('progressFill').style.width = '100%'; $('progressPct').textContent = '100%'; }, 120);
-    setTimeout(function () { $('successName').textContent = leadData.nome; $('modalQuestion').style.display = 'none'; $('modalSuccess').style.display = 'block'; }, 700);
-    setTimeout(showSimulator, 2200);
+    setTimeout(function () { $('successName').textContent = leadData.nome.split(/\s+/)[0]; $('modalQuestion').style.display = 'none'; $('modalSuccess').style.display = 'block'; etapa('obrigado'); }, 700);
   }
 
   var TAX_RATES = [
@@ -558,6 +567,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     $(id).addEventListener('input', function () { var c = this.closest('.fp-field'); if (c) c.classList.remove('bad'); });
   });
   document.querySelectorAll('[data-fat]').forEach(function (b) { b.addEventListener('click', function () { selectOption(b); }); });
+  $('btnWa').addEventListener('click', function () { etapa('wa_obrigado'); });
+  $('btnSim').addEventListener('click', showSimulator);
   $('btnCalc').addEventListener('click', calcSimulator);
   $('overlay').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });

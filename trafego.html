@@ -1934,7 +1934,7 @@
     PG_ST[z[0]] = ks.map(function (k, i) { return Object.assign({ w: Math.round(100 - i * 58 / (ks.length - 1)) }, PG_ETAPA[k]); });
   });
   // depois do cadastro: caminhos até o WhatsApp. Na /: formulário do topo → simulador, de baixo → obrigado;
-  // na /analise: um formulário só → simulador. Só dias desde WA_DESDE (início da medição).
+  // na /analise: um formulário só → botão do WhatsApp (desde 07/12/26) e simulador opcional. Só dias desde WA_DESDE (início da medição).
   function depoisCard(fp, pg) {
     var d = state.data, de = d.since > WA_DESDE ? d.since : WA_DESDE, e = {};
     if (d.until < WA_DESDE) return '';
@@ -1947,11 +1947,11 @@
     var doisForms = pg === 'atual' || e.obrigado;
     var rows =
       row('<b>Viraram lead</b>', e.lead) +
-      row(doisForms ? 'Formulário do topo: viram o simulador' : 'Viram o simulador', e.simulador, e.lead, 'dos leads') +
+      row(pg === 'atual' ? 'Formulário do topo: viram o simulador' : 'Viram o simulador', e.simulador, e.lead, 'dos leads') +
       row('Fizeram a simulação', e.resultado, e.simulador, 'de quem viu o simulador', true) +
       row('Clicaram no WhatsApp', e.wa_resultado, e.resultado, 'de quem simulou', true) +
-      (doisForms ? row('Formulário de baixo: chegaram no obrigado', e.obrigado, e.lead, 'dos leads') +
-        row('Clicaram no WhatsApp', e.wa_obrigado, e.obrigado, 'de quem chegou', true) : '') +
+      (doisForms ? row(pg === 'atual' ? 'Formulário de baixo: chegaram no obrigado' : 'Viram o botão do WhatsApp depois do cadastro', e.obrigado, e.lead, 'dos leads') +
+        row('Clicaram no WhatsApp', e.wa_obrigado, e.obrigado, pg === 'atual' ? 'de quem chegou' : 'de quem viu', true) : '') +
       row('<b>Clicaram no WhatsApp (total)</b>', e.wa, e.lead, 'dos leads') +
       row('Chegaram ao bot <span class="muted">(aproximado)</span>', e.bot, e.lead, 'dos leads');
     return chartCard(Object.assign(head, {
