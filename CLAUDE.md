@@ -297,7 +297,7 @@
 ## Central e login (`/central` → `central.html`)
 
 - Pedido do dono em 2026-12-01: o login não deve mais cair no /trafego. A **central** é a tela depois do login. Ela tem
-  só botões no meio: Marketing e Comercial (para `/painel#marketing` e `/painel#comercial`), Conteúdo (`/gestao#conteudo`) e CRM
+  só botões no meio: Marketing, Tráfego e Comercial (para `/painel#marketing`, `#trafego` e `#comercial`), Conteúdo (`/gestao#conteudo`) e CRM
   (para `/admin#crm`, incluído em 01/12). O `/admin` também pede login com `?volta=`.
 - O `login.html` manda para `?volta=` (só caminho interno, começando com `/` e uma letra) ou, sem ele, para `/central`.
   - O `/gestao` pede login com `/login?volta=<caminho + #aba>`. Assim, quem abre um link direto (ex.:
@@ -519,3 +519,7 @@ não vem definido. Contornar com:
 - Nome e telefone vêm de formulário aberto: passar sempre por `esc()` e `zap()`.
 - Texto: frases curtas, segunda pessoa, sem travessão, sem emoji, sem jargão. Fonte Satoshi e cores do dossiê.
 - O `/gestao` continua igual e tem o detalhe; o link fica no fim da aba "O que fazer".
+- Aba Tráfego (`#trafego`, 2026-12-07): usa a largura toda da tela (`body.cheia`) e tem período de 7, 30 ou 90 dias. Só lê os dados quando abre.
+  - Fontes: `/api/meta-trafego`, `/api/gestao-leads` e `/api/meta-detalhe` (públicos, anúncios, idade, gênero e lugar; só GET no Meta).
+  - Leads são os do site (`utm_content` = anúncio, `utm_term` = público). Só idade, gênero e lugar usam a contagem do Meta.
+  - Com menos de 20 leads no período, a aba não aponta culpado: diz que pode ser acaso.

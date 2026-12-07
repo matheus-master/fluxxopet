@@ -35,7 +35,7 @@
     .hero img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:92%;width:auto;max-width:none}
     .portas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:18px}
     .porta{grid-column:span 2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:26px;border-radius:20px;background:var(--card);border:1px solid var(--ln);text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
-    .porta.gr{grid-column:span 3;padding:32px 30px}
+    .porta.gr{padding:32px 26px}
     .porta:hover{border-color:var(--a);background:#fff}
     .porta:focus-visible{outline:3px solid var(--a);outline-offset:3px}
     .ic{width:56px;height:56px;border-radius:16px;background:var(--sky);color:var(--a2);display:grid;place-items:center}
@@ -43,13 +43,13 @@
     svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
     .gr .ic svg{width:34px;height:34px}
     .porta b{display:block;color:var(--n);font-weight:700;font-size:21px;line-height:1.2;letter-spacing:-.015em}
-    .gr b{font-size:28px}
+    .gr b{font-size:26px}
     .porta small{display:block;font-size:16px;line-height:1.4;color:var(--mut);margin-top:5px}
-    .gr small{font-size:17px}
+    .gr small{font-size:16px}
     .ir{color:var(--a2);transition:transform .15s}
     .ir svg{width:24px;height:24px;stroke-width:2.2}
     .porta:hover .ir{transform:translateX(4px)}
-    @media(max-width:980px){.porta,.porta.gr{grid-column:1/-1}.hero>div{padding-left:40px}}
+    @media(max-width:980px){.porta{grid-column:1/-1}.hero>div{padding-left:40px}}
     @media(max-width:620px){
       .w{padding:0 20px}
       .top .w{height:64px}
@@ -81,12 +81,17 @@
   <nav class="portas" aria-label="Partes do painel">
     <a class="porta gr" href="/painel#marketing">
       <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17L14 12.6V20l-4-2.2v-5.2z"/></svg></span>
-      <span><b>Marketing</b><small>Os leads e quanto custam.</small></span>
+      <span><b>Marketing</b><small>Leads e custo.</small></span>
+      <span class="ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="porta gr" href="/painel#trafego">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14zM11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
+      <span><b>Tráfego</b><small>Como vão os anúncios.</small></span>
       <span class="ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="porta gr" href="/painel#comercial">
       <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/></svg></span>
-      <span><b>Comercial</b><small>Reuniões, vendas e meta.</small></span>
+      <span><b>Comercial</b><small>Reuniões e vendas.</small></span>
       <span class="ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="porta" href="/gestao#conteudo">
