@@ -343,6 +343,7 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
  <div class="bl"><h2>Reuniões por mês</h2><p>Cada pessoa conta uma vez por mês. <span class="lgd"><i class="az"></i>vieram <i class="vm"></i>faltaram <i class="cz"></i>na agenda</span></p><div id="c-reu"></div></div>
  <div class="bl" id="b-dem"><h2>Quanto antes a reunião, menos falta</h2><p>Dias entre o cadastro e a reunião, nos últimos 90 dias.</p><div id="c-dem"></div></div>
  <div class="bl"><h2>A meta do mês</h2><div id="c-met"></div></div>
+ <div class="bl"><h2>Vendas por mês</h2><p>O valor fechado em cada mês. O mês atual vai até hoje.</p><div id="c-ven"></div></div>
  <div class="bl" id="chamar"><h2>Quem chamar primeiro</h2><p>Quem fatura mais aparece antes. O botão abre a conversa no WhatsApp.</p><div class="seg s4" id="q-seg" role="group" aria-label="Lista"></div><div id="q-lis"></div></div>
  <div class="nx"><a class="btn" href="#fazer">Próximo: o que fazer</a></div>
 </section>
@@ -469,10 +470,11 @@ function antes(a,b,fmt,subirBom){
  var q=quase(a,b);
  return '<span class="'+(q||subirBom==null?'':(a>b)===subirBom?'sobe':'desce')+'">'+(q?'Quase igual':a>b?'Subiu':'Caiu')+'</span>: antes, '+fmt(b)}
 function cartoes(l){return '<dl class="g g4 nm">'+l.map(function(x){return '<div class="cd"><dt>'+x[0]+'</dt><dd>'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</dd></div>'}).join('')+'</dl>'}
-function barras(l){
+function barras(l,fmt,folga){
+ fmt=fmt||n;
  var mx=Math.max.apply(0,l.map(function(x){return x.v}))||1;
  return '<div class="bars" style="margin-top:0">'+l.map(function(x){
-  return '<div><span class="nmx"><b>'+x.t+'</b></span><span class="tr"><i style="width:calc('+(x.v/mx).toFixed(4)+' * (100% - 130px));background:'+(x.ruim?'var(--co)':'var(--a)')+'"></i><b>'+n(x.v)+(x.d?'<small>'+x.d+'</small>':'')+'</b></span></div>'}).join('')+'</div>'}
+  return '<div><span class="nmx"><b>'+x.t+'</b></span><span class="tr"><i style="width:calc('+(x.v/mx).toFixed(4)+' * (100% - '+(folga||130)+'px));background:'+(x.ruim?'var(--co)':'var(--a)')+'"></i><b>'+fmt(x.v)+(x.d?'<small>'+x.d+'</small>':'')+'</b></span></div>'}).join('')+'</div>'}
 function dez(p){return Math.round(p*10)}
 
 /* diagnóstico: qual é o gargalo agora */
@@ -591,13 +593,23 @@ function comercial(){
   $('#b-dem').style.display=ok?'':'none';if(!ok)return '';
   return '<div class="g g2">'+[['Até 4 dias',g[0]],['5 dias ou mais',g[1]]].map(function(x){return '<div class="cd"><h3>'+x[0]+'</h3><div class="big" style="margin-top:12px">'+x[1][1]+' de '+x[1][0]+'<small>não apareceram</small></div></div>'}).join('')+'</div>'});
  bloco('#c-met',['ac','metas'],function(){
-  var ym=HOJE.slice(0,7),mt=S.metas.metas.filter(function(m){return m.ym<=ym}).pop(),f=S.ac.fechamentos.filter(function(x){return x.data.slice(0,7)===ym}),v=f.reduce(function(t,x){return t+(x.valor||0)},0),ap=f.filter(function(x){return x.aprox}).length,dd={},lote=null;
-  S.ac.fechamentos.forEach(function(x){if(x.data>=D90)dd[x.data]=(dd[x.data]||0)+1});
-  Object.keys(dd).forEach(function(k){if(dd[k]>=3&&(!lote||dd[k]>dd[lote]))lote=k});
+  var ym=HOJE.slice(0,7),mt=S.metas.metas.filter(function(m){return m.ym<=ym}).pop(),f=S.ac.fechamentos.filter(function(x){return x.data.slice(0,7)===ym}),v=f.reduce(function(t,x){return t+(x.valor||0)},0),ap=f.filter(function(x){return x.aprox}).length;
   var meta=mt?mt.meta:0,pc=meta?Math.min(100,v/meta*100):0,fal=Math.max(0,meta-v),u=S.ac.fechamentos.filter(function(x){return x.valor>0}),tk=u.length?u.reduce(function(t,x){return t+x.valor},0)/u.length:0;
   return '<div class="cd" style="margin-top:24px"><div class="metp"><strong>'+rs(v)+'</strong><span class="mut">'+(meta?'de '+rs(meta)+' em '+MES[+ym.slice(5)-1]:'sem meta para este mês')+'</span></div><div class="prog" role="img" aria-label="'+Math.round(pc)+'% da meta"><i style="width:'+pc+'%"></i></div>'
    +(meta&&fal&&tk?'<p style="margin-top:18px">Faltam <b>'+rs(fal)+'</b>. Sua venda média é de '+rs(tk)+', então são cerca de <b>'+pl(Math.ceil(fal/tk),'venda','vendas')+'</b>.</p>':meta&&!fal?'<p style="margin-top:18px"><b>Meta batida.</b></p>':'')
-   +(lote||ap?'<p class="nota am">'+(ap?pl(ap,'venda deste mês está','vendas deste mês estão')+' sem data certa. ':'')+(lote?'Em '+br(lote)+', '+dd[lote]+' vendas foram lançadas no mesmo dia. Assim não dá para saber o mês certo de cada uma.':'')+'</p>':'')+'</div>'});
+   +(ap?'<p class="nota am">'+pl(ap,'venda deste mês está','vendas deste mês estão')+' sem data certa.</p>':'')+'</div>'});
+ bloco('#c-ven',['ac','metas'],function(){
+  var ym=HOJE.slice(0,7),l=[],k,a,dd={},lo;
+  for(k=5;k>=0;k--){a=new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5)-1-k,1)).toISOString().slice(0,10);if(a>=S.ac.desde)l.push({ym:a.slice(0,7),t:MES[+a.slice(5,7)-1].replace(/^./,function(c){return c.toUpperCase()}),v:0,q:0})}
+  S.ac.fechamentos.forEach(function(x){
+   l.forEach(function(m){if(m.ym===x.data.slice(0,7)){m.v+=x.valor||0;m.q++}});
+   if(x.data>=l[0].ym)dd[x.data]=(dd[x.data]||0)+1});
+  l.forEach(function(m){m.d=m.q?pl(m.q,'venda','vendas'):'nenhuma venda'});
+  lo=Object.keys(dd).filter(function(d){return dd[d]>=3}).sort();
+  var p=l[l.length-2],mt=p&&S.metas.metas.filter(function(m){return m.ym===p.ym})[0];
+  return '<div class="cd g">'+barras(l,rs,190)
+   +(p?'<p class="nota">'+p.t+' fechou <b>'+rs(p.v)+'</b>'+(mt&&mt.meta?' de uma meta de '+rs(mt.meta)+'. Foram <b>'+Math.round(p.v/mt.meta*100)+'%</b>.':'.')+'</p>':'')
+   +(lo.length?'<p class="nota am">'+(lo.length===1?'Em '+br(lo[0])+', '+dd[lo[0]]+' vendas foram lançadas':'Em '+lo.map(function(d){return br(d)+' ('+dd[d]+')'}).join(' e em ')+', várias vendas foram lançadas')+' no mesmo dia. Algumas podem ser de meses anteriores.</p>':'')+'</div>'});
  lista();
 }
 
