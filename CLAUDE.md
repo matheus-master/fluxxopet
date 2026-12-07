@@ -305,7 +305,7 @@
   - Token vencido é apagado no login. O `/gestao` apaga o token quando a API responde 401. Sem isso, o login e a
     página ficariam mandando um para o outro.
 - Desde 2026-12-07 a central usa o visual do /painel e do /dossie (azul Fluxxo, Satoshi, Luna, ícones em SVG no próprio HTML).
-- O `login.html` usa o mesmo visual do /gestao (claro, Onest, laranja `#FF5A1F`, avatar "F") e tem o
+- Desde 2026-12-07 o `login.html` usa o visual da central (azul Fluxxo, Satoshi, Luna) e tem o
   botão de mostrar a senha. O visual antigo, escuro com azul e fonte Anton, saiu em 01/12.
 - No /gestao, o menu de baixo mostra só as abas da área da tela aberta (`AREAS` em `irPara`), mais o botão "Central":
   - Conteúdo: Conteúdo e Gravações.
