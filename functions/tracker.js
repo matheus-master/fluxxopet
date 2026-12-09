@@ -1,10 +1,12 @@
+// Faixa de 100 mil para cima = lead qualificado: vai como qualify_lead (evento principal já criado no GA4),
+// com a faixa no parâmetro "faturamento". Abaixo disso a faixa vai num evento próprio (lead_50k).
 const GA4_EVENT_MAP = {
   Lead:           'generate_lead',
   Lead20k:        'lead_20k',
   Lead50k:        'lead_50k',
-  Lead100k:       'lead_100k',
-  Lead200k:       'lead_200k',
-  Lead200kMais:   'lead_200k_mais',
+  Lead100k:       'qualify_lead',
+  Lead200k:       'qualify_lead',
+  Lead200kMais:   'qualify_lead',
   ScrollDepth25:  'scroll_25',
   ScrollDepth50:  'scroll_50',
   ScrollDepth75:  'scroll_75',
@@ -174,6 +176,15 @@ export async function onRequestPost(context) {
         ga4Status = r.status;
         ga4Body   = await r.text();
       } catch (e) { ga4Body = e.message; }
+    }
+
+    // guarda o client_id do GA4 na sessão (só o que veio do cookie _ga, nunca o inventado acima): é o que
+    // permite mandar depois ao GA4 a reunião e a venda do ActiveCampaign ligadas à visita certa
+    if (env.DB && !isCRM && gaRaw.startsWith('GA1.')) {
+      const sidGa = bodySid || cookies['_krob_sid'] || '';
+      if (sidGa && sessionData.ga_client_id !== gaClientId) {
+        context.waitUntil(env.DB.prepare('UPDATE sessions SET ga_client_id = ? WHERE sid = ?').bind(gaClientId, sidGa).run());
+      }
     }
 
     // ── D1 LOGGING ────────────────────────────────────────────────────────────
