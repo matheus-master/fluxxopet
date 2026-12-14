@@ -525,6 +525,7 @@ não vem definido. Contornar com:
 - Aba Funil (`#funil`, 2026-12-14): só tabelas, do clique no anúncio ao fechamento (pedido do dono: página bem simples).
   - Fontes: `/api/meta-trafego` (cliques e página carregada), `/api/funil-visitas` (etapas por visitante; a `/` só até 09/11) e `/api/ac-funil`.
   - Só campanhas de leads do Meta. Cada pessoa conta no dia em que chegou à página. Período: 7, 14 (padrão) ou 30 dias, ou datas livres (de 28/10/2026, quando o site começou a contar etapas, até ontem).
+  - As últimas etapas se chamam sempre "Reunião marcada", "Reunião comparecida" e "Fechamento" (nomes do dono), nas quatro tabelas.
   - **Agora x média** (`contaM`, `sitF`, `ETM`): agora = período escolhido; média = tudo o que veio antes dele desde 06/07/2026 (`FU.hist`), nunca com o próprio período dentro. Pedido do dono: a coluna "Agora" vem antes da média. Substituiu a "métrica base" (recorde) em 14/12.
   - "Deixou nome, e-mail e WhatsApp" = evento `Lead` da tabela `events`, 1 por visitante. Não usar a tabela `leads` para taxa antiga: mais da metade dos cadastros de julho a outubro foi apagada no `/admin`.
   - Situação: "abaixo" ou "acima" só com diferença maior que o acaso (duas proporções, 95%). Diferença grande com menos de 100 casos sai com "poucos casos". Custo: normal até 10% de diferença.
