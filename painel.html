@@ -274,7 +274,7 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
 .tl{grid-template-columns:minmax(0,1fr);gap:14px}.tl li b,.tl li:nth-child(n) b{border-radius:12px}
 .term .hk{align-items:flex-start}.btn{width:100%;justify-content:center}.big{font-size:44px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{.top,.nx{display:none}.js .v{display:block}}
+@media print{.top,.nx,.fu-m{display:none}.js .v,.js .fu-v{display:block}}
 .lv,.cd>.lv{margin-bottom:0}.cd>.er{margin-top:0;gap:0}.er li:last-child{padding-bottom:0}
 .cd.g:not(.cem){gap:4px}
 
@@ -412,7 +412,7 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
 .limpa .hd p{font-size:17px;margin-top:8px}
 .limpa .v h2{font-size:21px;font-weight:500}
 .limpa .bl{margin-top:72px}
-.fu-c{max-width:920px;margin-top:24px}
+.fu-c{max-width:1000px;margin-top:24px}
 .fu{width:100%;border-collapse:collapse;font-size:16px}
 .fu th,.fu td{padding:17px 0 17px 20px;text-align:right;border-top:1px solid var(--ln);vertical-align:baseline;font-variant-numeric:tabular-nums;font-weight:400}
 .fu th:first-child{text-align:left;padding-left:0;color:var(--ink)}
@@ -425,25 +425,35 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
 .fu .ba,.fu .di{font-weight:400}.fu .di{color:#5B6F84}.fu tr.x .di{color:var(--co)}.fu td.ok{color:var(--gr)}
 .fu-r{overflow-x:auto;max-width:1120px}.fu-r .fu{min-width:700px;border-collapse:separate;border-spacing:0}.fu-r .fu th:first-child{position:sticky;left:0;background:#fff;min-width:118px}
 .fu-r td,.fu-r thead small{white-space:nowrap}.fu-r td.ok{font-weight:700}
-.fu-x{max-width:1120px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
-.fu-x summary{display:flex;align-items:center;gap:16px;min-height:68px;cursor:pointer;list-style:none}.fu-x summary::-webkit-details-marker{display:none}
-.fu-x summary h2{margin:0}.fu-x summary span{margin-left:auto;font-size:15px;color:var(--a)}
-.fu-x summary::after{content:"";width:8px;height:8px;flex:none;border:solid var(--a);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
-.fu-x[open] summary::after{transform:translateY(2px) rotate(225deg)}.fu-x .ab,.fu-x[open] .fe{display:none}.fu-x[open] .ab{display:inline}
-.fu-x[open]{padding-bottom:28px}.fu-x[open] .fu-n:first-child{margin-top:8px}
+.limpa .w{max-width:1280px}
+.fu-g{display:grid;grid-template-columns:208px minmax(0,1fr);gap:0 56px;margin-top:36px;align-items:start}
+.fu-m{position:sticky;top:104px;grid-row:1/3;display:grid;gap:6px}
+.fu-m a{display:block;padding:14px 18px;border-radius:14px;color:var(--mut);font-size:18px;font-weight:500;line-height:1.3;text-decoration:none}
+.fu-m a small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:#5B6F84}
+.fu-m a:hover{background:#F3F8FD;color:var(--n)}
+.fu-m a[aria-current]{background:var(--n);color:#fff}.fu-m a[aria-current] small{color:#C9DAEB}
+.fu-v,.fu-k{grid-column:2;min-width:0}.js .fu-v{display:none}.js .fu-v.on{display:block}
+.fu-v>h2{margin:0}.limpa #mes-a-mes>h2{font-size:28px}
+.fu-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;background:#F3F8FD;border-radius:20px;padding:24px 28px}
+.limpa .fu-h h2{margin:0;font-size:30px;line-height:1.15;color:var(--n);font-variant-numeric:tabular-nums}
+.fu-h #u-inv{margin:6px 0 0;font-size:17px;color:var(--mut)}.fu-h b{font-weight:500;color:var(--n)}
+.fu-h+div{margin-top:36px}
 .fu-n{max-width:920px;margin:22px 0 0;color:var(--mut)}
-.fu-d{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:26px;font-size:15px;color:#5B6F84}
-.fu-d button{border:0;background:none;padding:0;min-height:44px;color:#5B6F84;border-bottom:1px solid transparent}
-.fu-d button[aria-pressed=true]{color:var(--n);font-weight:500;border-bottom-color:var(--n)}
+.fu-d{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:16px;color:var(--mut)}
+.fu-b{display:flex;gap:4px}.fu-i{display:flex;gap:10px 16px}
+.fu-d button{border:0;background:none;padding:0 16px;min-height:44px;border-radius:99px;color:var(--mut);font-weight:500}
+.fu-d button:hover{background:#E3EEF8;color:var(--n)}
+.fu-d button[aria-pressed=true]{background:var(--n);color:#fff}
 .fu-d label{display:inline-flex;align-items:center;gap:8px}
-.fu-d input{font:inherit;color:var(--n);background:#fff;border:0;border-bottom:1px solid #D5DEE7;border-radius:0;min-height:44px;padding:0 2px}
+.fu-d input{font:inherit;color:var(--n);background:#fff;border:1px solid #D5E2EE;border-radius:10px;min-height:44px;padding:0 10px}
 .fu-d p{flex-basis:100%;margin:0;color:var(--co)}
 .fu-l{margin:20px 0 0;padding:0;list-style:none;max-width:920px}
 .fu-l li{padding:15px 0;border-top:1px solid var(--ln);color:var(--mut)}
 .fu-l li:first-child{border-top:0;padding-top:0}
 .fu-l b{display:block;font-weight:500;color:var(--n)}
 ul.fu-l li{font-size:15px;padding:10px 0;border:0}ul.fu-l li:first-child{padding-top:0}
-@media(max-width:620px){.limpa .v{padding-top:28px}.limpa .bl{margin-top:52px}.fu{font-size:15px}.fu th,.fu td{padding:14px 0 14px 8px}.fu thead th,.fu thead th:first-child,.fu thead small,.fu td small{font-size:13px}.fu-d{gap:4px 20px}.fu-r .fu{min-width:0;width:max-content}.fu-r .fu th,.fu-r .fu td{padding-left:16px}.fu-r .fu th:first-child{padding-left:0;width:112px;min-width:112px;max-width:112px}}
+@media(max-width:1020px){.fu-g{grid-template-columns:minmax(0,1fr);margin-top:24px}.fu-m{position:static;grid-row:auto;grid-template-columns:1fr 1fr;margin-bottom:24px}.fu-m a{background:#F3F8FD;padding:12px 16px}.fu-v,.fu-k{grid-column:1}}
+@media(max-width:620px){.limpa .v{padding-top:28px}.limpa .bl{margin-top:52px}.fu{font-size:15px}.fu th,.fu td{padding:14px 0 14px 8px}.fu thead th,.fu thead th:first-child,.fu thead small,.fu td small{font-size:13px}.fu-h{padding:20px}.limpa .fu-h h2,.limpa #mes-a-mes>h2{font-size:25px}.fu-d button{padding:0 14px}.fu-d label{flex:1 1 100%}.fu-d label input{flex:1;min-width:0}.fu-i{flex-wrap:wrap}.fu-d,.fu-b,.fu-i{width:100%}.fu-b button{flex:1}.fu-r .fu{min-width:0;width:max-content}.fu-r .fu th,.fu-r .fu td{padding-left:16px}.fu-r .fu th:first-child{padding-left:0;width:112px;min-width:112px;max-width:112px}}
 </style>
 </head>
 <body>
@@ -463,13 +473,21 @@ ul.fu-l li{font-size:15px;padding:10px 0;border:0}ul.fu-l li:first-child{padding
 
 <section class="v" id="funil">
  <div class="hd"><h1>Funil</h1><p id="u-p">Do clique no anúncio até o fechamento.</p></div>
- <div class="fu-d" id="u-per" role="group" aria-label="Período"><button type="button" data-u="7" aria-pressed="false">7 dias</button><button type="button" data-u="14" aria-pressed="true">14 dias</button><button type="button" data-u="30" aria-pressed="false">30 dias</button><label>De <input type="date" id="u-a"></label><label>até <input type="date" id="u-b"></label><p id="u-er" role="status" hidden></p></div>
- <div id="u-med"></div>
- <div class="bl"><h2>Onde está o problema</h2><div id="u-pro"></div></div>
- <details class="bl fu-x"><summary><h2>Mês a mês</h2><span class="fe">Clique para analisar</span><span class="ab">Fechar</span></summary><div id="u-mes"></div></details>
- <div class="bl"><h2>Funil completo do período</h2><div id="u-tab"></div></div>
- <div class="bl"><h2>Antes e depois das mudanças</h2><p>Estas datas são fixas. Não mudam com o período escolhido.</p><div id="u-cmp"></div></div>
- <div class="bl"><h2>Cuidados ao ler</h2><div id="u-cui"></div></div>
+ <div class="fu-g">
+  <nav class="fu-m" aria-label="Partes do funil"><a href="#funil">Período<small>Agora e a média</small></a><a href="#mes-a-mes">Mês a mês<small>Qual foi o melhor mês</small></a></nav>
+  <div class="fu-v" id="u-vp">
+   <div class="fu-h">
+    <div><h2 id="u-dt">Período</h2><p id="u-inv"></p></div>
+    <div class="fu-d" id="u-per" role="group" aria-label="Período"><div class="fu-b"><button type="button" data-u="7" aria-pressed="false">7 dias</button><button type="button" data-u="14" aria-pressed="true">14 dias</button><button type="button" data-u="30" aria-pressed="false">30 dias</button></div><div class="fu-i"><label>De <input type="date" id="u-a"></label><label>até <input type="date" id="u-b"></label></div><p id="u-er" role="status" hidden></p></div>
+   </div>
+   <div id="u-med"></div>
+   <div class="bl"><h2>Onde está o problema</h2><div id="u-pro"></div></div>
+   <div class="bl"><h2>Funil completo do período</h2><div id="u-tab"></div></div>
+   <div class="bl"><h2>Antes e depois das mudanças</h2><p>Estas datas são fixas. Não mudam com o período escolhido.</p><div id="u-cmp"></div></div>
+  </div>
+  <div class="fu-v" id="mes-a-mes"><h2>Mês a mês</h2><div id="u-mes"></div></div>
+  <div class="fu-k"><div class="bl"><h2>Cuidados ao ler</h2><div id="u-cui"></div></div></div>
+ </div>
 </section>
 
 <section class="v" id="marketing">
@@ -549,7 +567,9 @@ function go(top){
   var on=a.getAttribute('href')==='#'+v.id;
   if(on){a.setAttribute('aria-current','page');var nv=a.parentNode;nv.scrollLeft=a.offsetLeft-nv.offsetLeft-60}else a.removeAttribute('aria-current')});
  document.body.classList.toggle('cheia',v.id==='trafego');document.body.classList.toggle('larga',v.id==='geral');document.body.classList.toggle('limpa',v.id==='funil');if(v.id==='trafego')abreT();if(v.id==='funil')abreF();
- if(t&&t!==v)t.scrollIntoView();else if(top!==false)window.scrollTo(0,0)}
+ var mm=h==='mes-a-mes';$('#u-vp').classList.toggle('on',!mm);$('#mes-a-mes').classList.toggle('on',mm);
+ all('.fu-m a').forEach(function(a){if((a.getAttribute('href')==='#mes-a-mes')===mm)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+ if(t&&t!==v&&!mm)t.scrollIntoView();else if(top!==false)window.scrollTo(0,0)}
 window.addEventListener('hashchange',go);
 var SV='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#4F6278" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 5 5 5-5"/></svg>';
 all('.faq summary').forEach(function(s){s.insertAdjacentHTML('beforeend',SV)});
@@ -1033,7 +1053,7 @@ function abreF(){
   FONTES.fv='/api/funil-visitas?desde='+FU.hist;QUEM.fv='a página';ler('fm');ler('fv')}
  perF();funil()}
 function perF(){
- $('#u-a').value=UA;$('#u-b').value=UB;$('#u-er').hidden=true;
+ $('#u-dt').textContent=br(UA)+' a '+br(UB);$('#u-a').value=UA;$('#u-b').value=UB;$('#u-er').hidden=true;
  all('#u-per button').forEach(function(b){var d=+b.dataset.u;b.setAttribute('aria-pressed',UB===FU.fim&&UA===soma(FU.fim,1-d))})}
 $('#u-per').addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;
@@ -1117,7 +1137,7 @@ function funil(){
   L=ETM.map(function(e){return {e:e,o:sitF(e,G,H)}})}
  var vl=function(e,v){return v==null?'–':e.r?(e.d?'R$\u00a0'+v.toFixed(2).replace('.',','):rs(v)):tx(v,1)};
  bloco('#u-med',ks,function(){
-  $('#u-p').textContent='Do clique no anúncio até o fechamento. Investimento de '+br(UA)+' a '+br(UB)+': '+rs(T.gasto)+'.';
+  $('#u-inv').innerHTML='Investimento: <b>'+rs(T.gasto)+'</b>';
   return '<div class="fu-c"><table class="fu"><thead><tr><th scope="col">Etapa</th><th scope="col">Agora<small>'+br(UA)+' a '+br(UB)+'</small></th><th scope="col">Média do período longo<small>'+br(FU.hist)+' a '+br(soma(UA,-1))+'</small></th><th scope="col">Situação</th></tr></thead><tbody>'+L.map(function(x){
    var e=x.e,o=x.o,de=function(t){return e.r||!t[e.q]?'':'<small>'+n(t[e.k])+' de '+n(t[e.q])+(e.u||'')+'</small>'};
    return '<tr'+(o.c==='x'?' class="x"':'')+'><th scope="row">'+e.t+'</th><td>'+vl(e,G[e.q]?(e.r?G.gasto/G[e.q]:G[e.k]/G[e.q]):null)+de(G)+'</td><td class="ba">'+vl(e,H[e.q]?(e.r?H.gasto/H[e.q]:H[e.k]/H[e.q]):null)+de(H)+(e.sub?'<small>'+e.sub+'</small>':'')+'</td><td class="di'+(o.c==='ok'?' ok':'')+'">'+o.s+(o.p?'<small>poucos casos</small>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'});
