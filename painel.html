@@ -425,6 +425,12 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
 .fu .ba,.fu .di{font-weight:400}.fu .di{color:#5B6F84}.fu tr.x .di{color:var(--co)}.fu td.ok{color:var(--gr)}
 .fu-r{overflow-x:auto;max-width:1120px}.fu-r .fu{min-width:700px;border-collapse:separate;border-spacing:0}.fu-r .fu th:first-child{position:sticky;left:0;background:#fff;min-width:118px}
 .fu-r td,.fu-r thead small{white-space:nowrap}.fu-r td.ok{font-weight:700}
+.fu-x{max-width:1120px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.fu-x summary{display:flex;align-items:center;gap:16px;min-height:68px;cursor:pointer;list-style:none}.fu-x summary::-webkit-details-marker{display:none}
+.fu-x summary h2{margin:0}.fu-x summary span{margin-left:auto;font-size:15px;color:var(--a)}
+.fu-x summary::after{content:"";width:8px;height:8px;flex:none;border:solid var(--a);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.fu-x[open] summary::after{transform:translateY(2px) rotate(225deg)}.fu-x .ab,.fu-x[open] .fe{display:none}.fu-x[open] .ab{display:inline}
+.fu-x[open]{padding-bottom:28px}.fu-x[open] .fu-n:first-child{margin-top:8px}
 .fu-n{max-width:920px;margin:22px 0 0;color:var(--mut)}
 .fu-d{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:26px;font-size:15px;color:#5B6F84}
 .fu-d button{border:0;background:none;padding:0;min-height:44px;color:#5B6F84;border-bottom:1px solid transparent}
@@ -460,7 +466,7 @@ ul.fu-l li{font-size:15px;padding:10px 0;border:0}ul.fu-l li:first-child{padding
  <div class="fu-d" id="u-per" role="group" aria-label="Período"><button type="button" data-u="7" aria-pressed="false">7 dias</button><button type="button" data-u="14" aria-pressed="true">14 dias</button><button type="button" data-u="30" aria-pressed="false">30 dias</button><label>De <input type="date" id="u-a"></label><label>até <input type="date" id="u-b"></label><p id="u-er" role="status" hidden></p></div>
  <div id="u-med"></div>
  <div class="bl"><h2>Onde está o problema</h2><div id="u-pro"></div></div>
- <div class="bl"><h2>Mês a mês</h2><div id="u-mes"></div></div>
+ <details class="bl fu-x"><summary><h2>Mês a mês</h2><span class="fe">Clique para analisar</span><span class="ab">Fechar</span></summary><div id="u-mes"></div></details>
  <div class="bl"><h2>Funil completo do período</h2><div id="u-tab"></div></div>
  <div class="bl"><h2>Antes e depois das mudanças</h2><p>Estas datas são fixas. Não mudam com o período escolhido.</p><div id="u-cmp"></div></div>
  <div class="bl"><h2>Cuidados ao ler</h2><div id="u-cui"></div></div>

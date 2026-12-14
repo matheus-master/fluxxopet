@@ -530,7 +530,7 @@ não vem definido. Contornar com:
   - "Deixou nome, e-mail e WhatsApp" = evento `Lead` da tabela `events`, 1 por visitante. Não usar a tabela `leads` para taxa antiga: mais da metade dos cadastros de julho a outubro foi apagada no `/admin`.
   - Situação: "abaixo" ou "acima" só com diferença maior que o acaso (duas proporções, 95%). Diferença grande com menos de 100 casos sai com "poucos casos". Custo: normal até 10% de diferença.
   - "Antes e depois das mudanças" tem datas fixas.
-  - **Mês a mês** (`mesesF`, `MESF`, `melhorF`): as mesmas métricas por mês (até 12), com a pessoa no mês em que deixou o contato. O melhor de cada linha (verde) só sai entre meses fechados com 20 dias ou mais de anúncio. "Melhor mês em reuniões" = menor custo por reunião marcada, com 5 ou mais.
+  - **Mês a mês** (`mesesF`, `MESF`, `melhorF`): fica fechado e abre com um clique (pedido do dono). as mesmas métricas por mês (até 12), com a pessoa no mês em que deixou o contato. O melhor de cada linha (verde) só sai entre meses fechados com 20 dias ou mais de anúncio. "Melhor mês em reuniões" = menor custo por reunião marcada, com 5 ou mais.
   - Visual próprio, pedido do dono: fundo branco, sem caixas, linhas finas (`body.limpa`, só nesta aba).
   - As datas das mudanças comparadas ficam em `FU`, no `painel.html`: 30/11 (IA no atendimento) e 08/12 (botão do WhatsApp logo após o cadastro).
   - "Começou o formulário" é sobre as visitas do site, que passam um pouco dos cliques do Meta. Até 27/11 também contava o toque no botão que saiu.
