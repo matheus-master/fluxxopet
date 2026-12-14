@@ -522,6 +522,12 @@ não vem definido. Contornar com:
 - Aba Geral (`#geral`, 2026-12-07): a primeira. Responde onde está o problema, qual mudança tem mais impacto e o que fazer primeiro.
   - `motor()` compara cinco partes (leads, marcar, aparecer, fechar, valor) com o que elas já foram; o valor, com o ticket da meta. O problema é a de maior ganho (`g`), a partir de 1,25.
   - Queda que pode ser acaso não conta (`caiu`). O texto do Comercial e a ordem de "O que fazer" seguem o mesmo `motor()`.
+- Aba Funil (`#funil`, 2026-12-14): só tabelas, do clique no anúncio ao fechamento (pedido do dono: página bem simples).
+  - Fontes: `/api/meta-trafego` (cliques e página carregada), `/api/funil-visitas` (etapas da `/analise` por visitante) e `/api/ac-funil`.
+  - Só campanhas de leads do Meta, de 10/11/2026 até ontem. Cada pessoa conta no dia em que chegou à página.
+  - Visual próprio, pedido do dono: fundo branco, sem caixas, linhas finas (`body.limpa`, só nesta aba).
+  - As datas das mudanças comparadas ficam em `FU`, no `painel.html`: 30/11 (IA no atendimento) e 08/12 (botão do WhatsApp logo após o cadastro).
+  - "Começou o formulário" é sobre as visitas do site, que passam um pouco dos cliques do Meta. Até 27/11 também contava o toque no botão que saiu.
 - Aba Tráfego (`#trafego`, 2026-12-07): usa a largura toda da tela (`body.cheia`) e tem período de 7, 30 ou 90 dias. Só lê os dados quando abre.
   - Fontes: `/api/meta-trafego`, `/api/gestao-leads` e `/api/meta-detalhe` (públicos, anúncios, idade, gênero e lugar; só GET no Meta).
   - Leads são os do site (`utm_content` = anúncio, `utm_term` = público). Só idade, gênero e lugar usam a contagem do Meta.
