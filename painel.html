@@ -422,9 +422,8 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
 .fu td small{font-weight:400;margin-top:2px}
 .fu td.lv{font-weight:400;color:#5B6F84}
 .fu tr.x td.tx{color:var(--co)}
-.fu .ok{color:var(--gr)}.fu .ba,.fu .di{font-weight:400}.fu .di{color:#5B6F84}.fu tr.x .di{color:var(--co)}.fu td.ok{color:var(--gr)}
-.fu tbody+tbody tr:first-child>*{padding-top:34px}
-.fu-n{max-width:920px;margin:22px 0 0;color:var(--mut)}.fu-n b{font-weight:500;color:var(--n)}
+.fu .ba,.fu .di{font-weight:400}.fu .di{color:#5B6F84}.fu tr.x .di{color:var(--co)}.fu td.ok{color:var(--gr)}
+.fu-n{max-width:920px;margin:22px 0 0;color:var(--mut)}
 .fu-d{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:26px;font-size:15px;color:#5B6F84}
 .fu-d button{border:0;background:none;padding:0;min-height:44px;color:#5B6F84;border-bottom:1px solid transparent}
 .fu-d button[aria-pressed=true]{color:var(--n);font-weight:500;border-bottom-color:var(--n)}
@@ -436,7 +435,7 @@ input[type=checkbox]:checked{border-color:var(--gr);background-color:var(--gr);b
 .fu-l li:first-child{border-top:0;padding-top:0}
 .fu-l b{display:block;font-weight:500;color:var(--n)}
 ul.fu-l li{font-size:15px;padding:10px 0;border:0}ul.fu-l li:first-child{padding-top:0}
-@media(max-width:620px){.limpa .v{padding-top:28px}.limpa .bl{margin-top:52px}.fu{font-size:15px}.fu th,.fu td{padding:14px 0 14px 8px}.fu thead th,.fu thead th:first-child,.fu thead small,.fu td small{font-size:13px}.fu.b{font-size:14px}.fu.b th,.fu.b td{padding-left:6px}.fu.b th:first-child{padding-left:0}.fu.b .ccl{display:none}.fu.b thead th{font-size:12px!important}.fu.b td small{font-size:12px}.fu-d{gap:4px 20px}}
+@media(max-width:620px){.limpa .v{padding-top:28px}.limpa .bl{margin-top:52px}.fu{font-size:15px}.fu th,.fu td{padding:14px 0 14px 8px}.fu thead th,.fu thead th:first-child,.fu thead small,.fu td small{font-size:13px}.fu-d{gap:4px 20px}}
 </style>
 </head>
 <body>
@@ -456,10 +455,11 @@ ul.fu-l li{font-size:15px;padding:10px 0;border:0}ul.fu-l li:first-child{padding
 
 <section class="v" id="funil">
  <div class="hd"><h1>Funil</h1><p id="u-p">Do clique no anúncio até o fechamento.</p></div>
- <div class="fu-d" id="u-per" role="group" aria-label="Período"><button type="button" data-u="7" aria-pressed="false">7 dias</button><button type="button" data-u="30" aria-pressed="false">30 dias</button><button type="button" data-u="0" aria-pressed="true">Desde 10/11</button><label>De <input type="date" id="u-a"></label><label>até <input type="date" id="u-b"></label><p id="u-er" role="status" hidden></p></div>
- <div id="u-tab"></div>
- <div class="bl"><h2>Antes e depois das mudanças</h2><p>Estas datas são fixas. Não mudam com o período escolhido.</p><div id="u-cmp"></div></div>
+ <div class="fu-d" id="u-per" role="group" aria-label="Período"><button type="button" data-u="7" aria-pressed="false">7 dias</button><button type="button" data-u="14" aria-pressed="true">14 dias</button><button type="button" data-u="30" aria-pressed="false">30 dias</button><label>De <input type="date" id="u-a"></label><label>até <input type="date" id="u-b"></label><p id="u-er" role="status" hidden></p></div>
+ <div id="u-med"></div>
  <div class="bl"><h2>Onde está o problema</h2><div id="u-pro"></div></div>
+ <div class="bl"><h2>Funil completo do período</h2><div id="u-tab"></div></div>
+ <div class="bl"><h2>Antes e depois das mudanças</h2><p>Estas datas são fixas. Não mudam com o período escolhido.</p><div id="u-cmp"></div></div>
  <div class="bl"><h2>Cuidados ao ler</h2><div id="u-cui"></div></div>
 </section>
 
@@ -1016,86 +1016,98 @@ document.addEventListener('change',function(e){var k=e.target.dataset&&e.target.
 
 /* funil da /analise, do clique ao fechamento. Só quem veio das campanhas de leads do Meta, em dias inteiros
    (até ontem). Cada pessoa conta no dia em que chegou. Os dados só são lidos quando a aba abre. */
-var FU={ini:'2026-11-10',ia:'2026-11-30',bt:'2026-12-08',fim:soma(HOJE,-1),min:'2026-10-28',hist:'2026-07-06'},UA=FU.ini,UB=FU.fim;
+var FU={ini:'2026-11-10',ia:'2026-11-30',bt:'2026-12-08',fim:soma(HOJE,-1),min:'2026-10-28',hist:'2026-07-06'},UA=soma(HOJE,-14),UB=FU.fim;
 function abreF(){
  if(!FONTES.fm){
   $('#u-a').min=$('#u-b').min=FU.min;$('#u-a').max=$('#u-b').max=FU.fim;
   FONTES.fm='/api/meta-trafego?since='+FU.hist+'&until='+FU.fim+'&swr=1';QUEM.fm='o Meta';
-  FONTES.fv='/api/funil-visitas?desde='+FU.min;QUEM.fv='a página';ler('fm');ler('fv')}
+  FONTES.fv='/api/funil-visitas?desde='+FU.hist;QUEM.fv='a página';ler('fm');ler('fv')}
  perF();funil()}
 function perF(){
  $('#u-a').value=UA;$('#u-b').value=UB;$('#u-er').hidden=true;
- all('#u-per button').forEach(function(b){var d=+b.dataset.u;b.setAttribute('aria-pressed',UB===FU.fim&&UA===(d?soma(FU.fim,1-d):FU.ini))})}
+ all('#u-per button').forEach(function(b){var d=+b.dataset.u;b.setAttribute('aria-pressed',UB===FU.fim&&UA===soma(FU.fim,1-d))})}
 $('#u-per').addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;
- var d=+b.dataset.u;UB=FU.fim;UA=d?soma(FU.fim,1-d):FU.ini;perF();funil()});
+ var d=+b.dataset.u;UB=FU.fim;UA=soma(FU.fim,1-d);perF();funil()});
 $('#u-per').addEventListener('change',function(){
  var a=$('#u-a').value,b=$('#u-b').value;if(!a||!b)return;
  if(a<FU.min||b>FU.fim||a>b){var r=$('#u-er');r.textContent=a>b?'A primeira data precisa vir antes da segunda.':'Escolha datas entre '+br(FU.min)+' e '+br(FU.fim)+'. Antes disso o site ainda não contava as etapas.';r.hidden=false;return}
  UA=a;UB=b;perF();funil()});
-/* etapas: k sobre q. min = gente mínima para a taxa valer como base; de = primeira semana com a mesma contagem de hoje
-   (mud: até 27/11 "começou" contava o toque em um botão, então a taxa antiga não se compara com a base; nome e e-mail em passo próprio só existe na /analise);
-   mes = poucos casos por semana, então a base é o melhor mês, com todos os negócios do ActiveCampaign */
-var ETF=[{t:'Clique no anúncio',k:'clique',q:'impr',min:5000},{t:'Página carregou',k:'lpv',q:'clique',min:100},{t:'Começou o formulário',k:'inicio',q:'visita',min:100,de:'2026-11-30',mud:1},
- {t:'Preencheu nome e e-mail',k:'etapa1',q:'inicio',min:10,de:'2026-11-30',mud:1},{t:'Preencheu WhatsApp e pet shop',k:'dados',q:'etapa1',min:10,de:'2026-11-09'},{t:'Escolheu o faturamento (lead)',k:'lead',q:'dados',min:10},
- {t:'Clicou no WhatsApp',k:'wa',q:'lead',min:10},{t:'Reunião marcada',k:'marcada',q:'wa',min:10},{t:'Reunião feita',k:'feita',q:'marcada',min:8,mes:1},{t:'Fechamento',k:'venda',q:'feita',min:8,mes:1},
- {t:'Visita que virou lead',k:'lead',q:'visita',min:100,id:'vl'}];
-/* métrica base: a melhor taxa que cada etapa já teve em uma semana cheia (segunda a domingo) ou em um mês cheio.
-   É recalculada a cada leitura: se uma semana bater a marca, ela vira a nova base. */
-function baseF(){
- var B={},sem=[],mes=[],d=FU.hist,m;
- for(;soma(d,6)<=FU.fim;d=soma(d,7))sem.push({p:'semana de '+br(d),d:d,t:contaF(d,soma(d,6))});
- m={};S.ac.negocios.forEach(function(x){
-  var y=x.criado.slice(0,7);if(x.criado<S.ac.desde||y>=HOJE.slice(0,7))return;
-  var o=m[y]=m[y]||{marcada:0,feita:0,venda:0};if(marcou(x))o.marcada++;if(fez(x))o.feita++;if(FE[x.st]||S.ac.fechamentos.some(function(f){return f.deal===x.id}))o.venda++});
- Object.keys(m).sort().forEach(function(y){mes.push({p:MES[+y.slice(5)-1],d:y,t:m[y]})});
- ETF.forEach(function(e){(e.mes?mes:sem).forEach(function(s){
-  var q=s.t[e.q],v=q?s.t[e.k]/q:0,id=e.id||e.k;
-  if(q<e.min||v>1||!v||(e.de&&s.d<e.de))return;
-  if(!B[id]||v>=B[id].v)B[id]={v:v,p:s.p,a:s.t[e.k],q:q}})});
- sem.forEach(function(s){if(s.t.lead<10||!s.t.gasto)return;var v=s.t.gasto/s.t.lead;if(!B.cpl||v<=B.cpl.v)B.cpl={v:v,p:s.p}});
- return B}
+/* Agora x média: agora = período escolhido; média = tudo o que veio antes dele, desde 06/07/2026. O período
+   escolhido nunca entra na média. O clique no WhatsApp só é contado desde 28/10 (FU.min). */
+var ETM=[{t:'Clique no anúncio',k:'clique',q:'impr'},{t:'Custo por clique',r:'gasto',q:'clique',d:2},{t:'Página carregou',k:'lpv',q:'clique'},{t:'Deixou nome, e-mail e WhatsApp',k:'contato',q:'lpv'},
+ {t:'Custo por contato',r:'gasto',q:'contato',fim:1},{t:'Clicou no WhatsApp',k:'wa',q:'lead',sub:'desde 28/10'},{t:'Contato que marcou reunião',k:'marcada',q:'contato'},{t:'Reunião que aconteceu',k:'feita',q:'marcada'},{t:'Reunião que virou venda',k:'venda',q:'feita'}];
+function contaM(a,b){
+ var t=contaF(a,b),cp={};S.fm.campaigns.forEach(function(c){if(c.type==='leads')cp[c.id]=1});
+ var vale=function(x){return x.d>=a&&x.d<=b&&cp[x.c]},r=reunF(S.fv.cadastros.filter(function(x){return cp[x.c]}),vale);
+ t.contato=0;S.fv.contatos.filter(vale).forEach(function(x){t.contato+=x.n});
+ t.marcada=r.m;t.feita=r.v;t.certa=r.c;t.venda=r.f;return t}
+/* a diferença só vale como "abaixo" ou "acima" quando é grande demais para ser acaso (teste de duas proporções, 95%) */
+function sitF(e,g,m){
+ var x=g[e.q],y=m[e.q],o={};
+ if(!x||!y){o.s=x?'Sem média':'Ainda sem casos';return o}
+ if(e.r){
+  o.a=g.gasto/x;o.m=m.gasto/y;o.v=o.a/o.m-1;var pc=Math.round(Math.abs(o.v)*100);
+  if(pc<10||x<10)o.s=x<10&&pc>=10?'Poucos casos':'Normal';else{o.s=pc+'% mais '+(o.v>0?'caro':'barato');o.c=o.v>0?'x':'ok'}
+  return o}
+ o.a=g[e.k]/x;o.m=m[e.k]/y;o.v=o.m?o.a/o.m-1:0;
+ if(x<10||y<10){o.s='Poucos casos';return o}
+ var p=(g[e.k]+m[e.k])/(x+y),z=(o.a-o.m)/Math.sqrt(p*(1-p)*(1/x+1/y)||1);
+ if(Math.abs(z)>=1.96){o.s=z<0?'Abaixo':'Acima';o.c=z<0?'x':'ok'}
+ else if(Math.abs(o.v)>=.25&&x<100){o.s=z<0?'Abaixo':'Acima';o.p=1;if(z<0)o.c='x'}
+ else o.s='Normal';
+ return o}
 function tx(a,b){if(!b)return '–';var v=a/b*100;return (v===0||v===100?String(v):v.toFixed(1).replace('.',','))+'%'}
 function contaF(a,b){
  var t={impr:0,clique:0,lpv:0,gasto:0,visita:0,inicio:0,etapa1:0,dados:0,lead:0,wa:0,marcada:0,feita:0,certa:0,venda:0},cp={};
  S.fm.campaigns.forEach(function(c){if(c.type==='leads')cp[c.id]=1});
  var vale=function(x){return x.d>=a&&x.d<=b&&cp[x.c]};
  S.fm.daily.forEach(function(x){if(x.date<a||x.date>b)return;t.impr+=x.impr;t.clique+=x.clicks;t.lpv+=x.lpv;t.gasto+=x.leadsSpend});
- S.fv.dias.filter(vale).forEach(function(x){['visita','inicio','etapa1','dados','lead','wa'].forEach(function(k){t[k]+=x[k]})});
- /* o negócio pode estar ligado a um cadastro antigo da mesma pessoa: só vale o que aconteceu depois desta visita */
- var porLead={},fech={},visto={};
+ S.fv.dias.filter(function(x){return x.d>=FU.min&&vale(x)}).forEach(function(x){['visita','inicio','etapa1','dados','lead','wa'].forEach(function(k){t[k]+=x[k]})});
+ var r=reunF(S.fv.leads.filter(function(x){return cp[x.c]}),vale);t.marcada=r.m;t.feita=r.v;t.certa=r.c;t.venda=r.f;
+ return t}
+/* o negócio pode estar ligado a um cadastro antigo da mesma pessoa: só vale o que aconteceu depois do dia contado.
+   Cada negócio conta uma vez, no primeiro cadastro em que aparece; por isso a lista entra inteira e "vale" filtra o período. */
+function reunF(ls,vale){
+ var t={m:0,v:0,c:0,f:0},porLead={},fech={},visto={};
  S.ac.negocios.forEach(function(x){if(x.lead)(porLead[x.lead]=porLead[x.lead]||[]).push(x)});
  S.ac.fechamentos.forEach(function(f){fech[f.deal]=f.data});
- S.fv.leads.filter(vale).forEach(function(l){
+ ls.forEach(function(l){
   var r={m:0,v:0,c:0,f:0};
   [l.id].concat(l.ids).forEach(function(i){(porLead[i]||[]).forEach(function(x){
    if(visto[x.id])return;
-   var novo=x.criado>=soma(l.d,-1),re=S.ac.reunioes.filter(function(q){return q.deal===x.id&&q.data>=l.d});
-   if(re.length||(novo&&ord(x)>=RM))r.m=1;
+   var novo=x.criado>=soma(l.d,-1),re=S.ac.reunioes.filter(function(q){return q.deal===x.id&&q.data>=l.d}),
+    m=re.length||(novo&&ord(x)>=RM),f=fech[x.id]>=l.d||(novo&&FE[x.st]);
+   if(m)r.m=1;
    if(re.some(function(q){return q.st==='realizada'})||(novo&&ord(x)>=RF))r.v=1;
    if(novo&&ord(x)>=RF)r.c=1;
-   if(fech[x.id]>=l.d||(novo&&FE[x.st]))r.f=1;
-   if(r.m||r.f)visto[x.id]=1})});
-  t.marcada+=r.m;t.feita+=r.v;t.certa+=r.c;t.venda+=r.f});
+   if(f)r.f=1;
+   if(m||f)visto[x.id]=1})});
+  if(vale(l)){t.m+=r.m;t.v+=r.v;t.c+=r.c;t.f+=r.f}});
  return t}
 function funil(){
- var ks=['fm','fv','ac'],T,B,L,P=[];
+ var ks=['fm','fv','ac'],T,G,H,L;
  if(S.fm&&S.fv&&S.ac){
-  T=contaF(UA,UB);B=baseF();
-  L=ETF.map(function(e){var q=T[e.q],b=B[e.id||e.k],v=q?T[e.k]/q:null;return {e:e,n:T[e.k],q:q,v:v,b:b,mud:e.mud&&UA<='2026-11-27',ok:v!=null&&b&&q>=e.min&&!(e.mud&&UA<='2026-11-27')}});
-  P=L.filter(function(x){return x.ok&&x.v<x.b.v*.95}).sort(function(x,y){return x.v/x.b.v-y.v/y.b.v}).slice(0,3)}
- var pt=function(x){var d=(x.v-x.b.v)*100;return Math.abs(d)<.05?'igual':(d<0?'−':'+')+Math.abs(d).toFixed(1).replace('.',',')};
+  T=contaF(UA,UB);G=contaM(UA,UB);H=contaM(FU.hist,soma(UA,-1));
+  L=ETM.map(function(e){return {e:e,o:sitF(e,G,H)}})}
+ var vl=function(e,v){return v==null?'–':e.r?(e.d?'R$\u00a0'+v.toFixed(2).replace('.',','):rs(v)):tx(v,1)};
+ bloco('#u-med',ks,function(){
+  $('#u-p').textContent='Do clique no anúncio até o fechamento. Investimento de '+br(UA)+' a '+br(UB)+': '+rs(T.gasto)+'.';
+  return '<div class="fu-c"><table class="fu"><thead><tr><th scope="col">Etapa</th><th scope="col">Agora<small>'+br(UA)+' a '+br(UB)+'</small></th><th scope="col">Média do período longo<small>'+br(FU.hist)+' a '+br(soma(UA,-1))+'</small></th><th scope="col">Situação</th></tr></thead><tbody>'+L.map(function(x){
+   var e=x.e,o=x.o,de=function(t){return e.r||!t[e.q]?'':'<small>'+n(t[e.k])+' de '+n(t[e.q])+'</small>'};
+   return '<tr'+(o.c==='x'?' class="x"':'')+'><th scope="row">'+e.t+'</th><td>'+vl(e,G[e.q]?(e.r?G.gasto/G[e.q]:G[e.k]/G[e.q]):null)+de(G)+'</td><td class="ba">'+vl(e,H[e.q]?(e.r?H.gasto/H[e.q]:H[e.k]/H[e.q]):null)+de(H)+(e.sub?'<small>'+e.sub+'</small>':'')+'</td><td class="di'+(o.c==='ok'?' ok':'')+'">'+o.s+(o.p?'<small>poucos casos</small>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'});
+ bloco('#u-pro',ks,function(){
+  var P=L.filter(function(x){return x.o.c==='x'&&!x.e.fim}).sort(function(a,b){return Math.abs(b.o.v)-Math.abs(a.o.v)}).slice(0,3);
+  if(!P.length)return '<p class="fu-n">Nada fora do normal neste período.</p>';
+  return '<ol class="fu-l">'+P.map(function(x){
+   var e=x.e,q=G[e.q]*x.o.m;
+   return '<li><b>'+e.t+'</b> '+vl(e,x.o.a)+' agora e '+vl(e,x.o.m)+' na média.'+(e.r?'':' Pela média, seriam '+n(Math.round(q))+' em vez de '+n(G[e.k])+'.')+(x.o.p?' Ainda são poucos casos, então pode ser acaso.':'')+'</li>'}).join('')+'</ol>'});
  bloco('#u-tab',ks,function(){
-  $('#u-p').textContent='Do clique no anúncio até o fechamento, de '+br(UA)+' a '+br(UB)+'. Investimento: '+rs(T.gasto)+'.';
-  var lin=function(x){
-    var cem=T.clique?x.n/T.clique*100:0,bom=x.ok&&x.v>=x.b.v-.0005;
-    return '<tr'+(P.indexOf(x)>=0?' class="x"':'')+'><th scope="row">'+x.e.t+'</th><td>'+n(x.n)+(x.e.id?'':'<small class="ccl">'+(cem&&cem<10?cem.toFixed(1).replace('.',','):n(cem))+' de cada 100 cliques</small>')+'</td><td class="tx">'+tx(x.n,x.q)+'</td><td class="ba">'+(x.b?tx(x.b.v,1)+'<small>'+x.b.p+'</small>':'–')+'</td><td class="di'+(bom?' ok':'')+'">'+(x.v==null||!x.b?'–':x.mud?'–<small>contagem mudou</small>':pt(x)+(x.ok?'':'<small>poucos casos</small>'))+'</td></tr>'},
-   c=T.lead?T.gasto/T.lead:null,dc=c!=null&&B.cpl?Math.round(c)-Math.round(B.cpl.v):null,
-   leads=B.vl?T.visita*B.vl.v:0,reu=B.wa&&B.marcada?leads*B.wa.v*B.marcada.v:0;
-  return '<div class="fu-c"><table class="fu b"><thead><tr><th scope="col">Etapa</th><th scope="col">Pessoas</th><th scope="col">Passam da etapa anterior</th><th scope="col">Métrica base</th><th scope="col">Diferença em pontos</th></tr></thead><tbody>'+
-   L.filter(function(x){return !x.e.id}).map(lin).join('')+'</tbody><tbody>'+L.filter(function(x){return x.e.id}).map(lin).join('')+
-   '<tr><th scope="row">Custo por lead</th><td></td><td>'+(c==null?'–':rs(c))+'</td><td class="ba">'+(B.cpl?rs(B.cpl.v)+'<small>'+B.cpl.p+'</small>':'–')+'</td><td class="di'+(dc!=null&&dc<=0?' ok':'')+'">'+(dc==null?'–':dc===0?'igual':rs(Math.abs(dc))+(dc>0?' a mais':' a menos'))+'</td></tr></tbody></table></div>'+
-   (T.visita&&leads>T.lead?'<p class="fu-n">No melhor cenário, com as mesmas visitas e tudo na base, seriam cerca de <b>'+pl(Math.round(leads),'lead','leads')+'</b> em vez de '+n(T.lead)+(reu>T.marcada?' e <b>'+pl(Math.round(reu),'reunião marcada','reuniões marcadas')+'</b> em vez de '+n(T.marcada):'')+'.</p>':'')});
+  var t=T,l=[['Clique no anúncio',t.clique,t.impr,' de quem viu'],['Página carregou',t.lpv,t.clique],['Começou o formulário',t.inicio,t.visita],['Preencheu nome e e-mail',t.etapa1,t.inicio],
+   ['Preencheu WhatsApp e pet shop',t.dados,t.etapa1],['Escolheu o faturamento (lead)',t.lead,t.dados],['Clicou no WhatsApp',t.wa,t.lead],['Reunião marcada',t.marcada,t.wa],['Reunião feita',t.feita,t.marcada],['Fechamento',t.venda,t.feita]];
+  return '<div class="fu-c"><table class="fu"><thead><tr><th scope="col">Etapa</th><th scope="col">Pessoas</th><th scope="col">Passam da etapa anterior</th><th scope="col">De cada 100 cliques</th></tr></thead><tbody>'+l.map(function(x){
+   var cem=t.clique?x[1]/t.clique*100:0;
+   return '<tr><th scope="row">'+x[0]+'</th><td>'+n(x[1])+'</td><td>'+tx(x[1],x[2])+(x[3]?'<small>'+x[3]+'</small>':'')+'</td><td class="lv">'+(cem&&cem<10?cem.toFixed(1).replace('.',','):n(cem))+'</td></tr>'}).join('')+'</tbody></table></div>'});
  bloco('#u-cmp',ks,function(){
   var c=[contaF(FU.ini,soma(FU.ia,-1)),contaF(FU.ia,soma(FU.bt,-1)),contaF(FU.bt,FU.fim)],
    de=function(a,b){return function(t){return tx(t[a],t[b])+'<small>'+n(t[a])+' de '+n(t[b])+'</small>'}},
@@ -1103,19 +1115,14 @@ function funil(){
     ['Clicou no WhatsApp',de('wa','lead')],['Reunião marcada',de('marcada','wa')],['Custo por lead',function(t){return t.lead?rs(t.gasto/t.lead):'–'}]];
   return '<div class="fu-c"><table class="fu"><thead><tr><th scope="col">Etapa</th><th scope="col">Antes da IA<small>'+br(FU.ini)+' a '+br(soma(FU.ia,-1))+'</small></th><th scope="col">Com a IA<small>'+br(FU.ia)+' a '+br(soma(FU.bt,-1))+'</small></th><th scope="col">IA e botão novo<small>'+br(FU.bt)+' a '+br(FU.fim)+'</small></th></tr></thead><tbody>'+
    l.map(function(x){return '<tr><th scope="row">'+x[0]+'</th>'+c.map(function(t){return '<td>'+x[1](t)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'});
- bloco('#u-pro',ks,function(){
-  if(!P.length)return '<p class="fu-n">Nenhuma etapa com gente suficiente está longe da base neste período.</p>';
-  return '<ol class="fu-l">'+P.map(function(x){
-   return '<li><b>'+x.e.t+'</b> '+tx(x.n,x.q)+' no período e '+tx(x.b.v,1)+' na base. Na base, seriam '+n(Math.round(x.q*x.b.v))+' em vez de '+n(x.n)+'.</li>'}).join('')+'</ol>'});
  bloco('#u-cui',ks,function(){
-  return '<ul class="fu-l"><li>A métrica base é o melhor resultado que cada etapa já teve em uma semana cheia. Em reunião feita e fechamento, é o melhor mês, com todos os negócios do ActiveCampaign.</li>'+
-   '<li>Semana com pouca gente não vira base. Quando uma semana boa passa a marca, ela vira a nova base sozinha.</li>'+
-   '<li>As melhores marcas são de semanas diferentes. Bater todas juntas é uma meta, não uma previsão.</li>'+
+  return '<ul class="fu-l"><li>A média junta tudo o que veio antes do período escolhido, desde '+br(FU.hist)+'. O período escolhido não entra nela. O clique no WhatsApp só é contado desde '+br(FU.min)+'.</li>'+
+   '<li>“Abaixo” e “acima” só aparecem quando a diferença é grande demais para ser acaso. Com pouca gente, a tela avisa.</li>'+
    '<li>Só entra quem veio da campanha de leads do Meta, em dias inteiros.</li>'+
-   '<li>“Começou o formulário” é calculado sobre as '+n(T.visita)+' visitas que o site contou.'+(UA<='2026-11-27'?' Até 27/11, essa etapa também contava o toque em um botão que saiu da página. Por isso essa taxa e a seguinte só são comparadas com a base em períodos a partir de 28/11.':'')+'</li>'+
    '<li>Reunião e fechamento são só os que estão no ActiveCampaign. O que a IA marcar em outro lugar não aparece aqui.</li>'+
-   (T.feita>T.certa?'<li>Das '+pl(T.feita,'reunião feita','reuniões feitas')+', '+n(T.certa)+' já '+(T.certa===1?'avançou':'avançaram')+' de etapa. As outras só não têm falta anotada.</li>':'')+
-   '<li>Quem chegou há poucos dias ainda pode marcar reunião ou fechar. Em período curto, o fim do funil aparece menor.</li></ul>'})}
+   '<li>Quem chegou há poucos dias ainda pode marcar reunião ou fechar. Em período curto, o fim do funil aparece menor.</li>'+
+   '<li>Muitos leads antigos foram apagados do cadastro. Por isso a média usa quem deixou o contato, e a de reuniões pode ser um pouco maior.</li>'+
+   '<li>No funil completo, “Começou o formulário” é calculado sobre as '+n(T.visita)+' visitas que o site contou. Até 27/11, essa etapa também contava o toque em um botão que saiu da página.</li></ul>'})}
 
 function tudo(){
  if(S.ac)prep();
