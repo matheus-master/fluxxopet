@@ -523,8 +523,12 @@ não vem definido. Contornar com:
   - `motor()` compara cinco partes (leads, marcar, aparecer, fechar, valor) com o que elas já foram; o valor, com o ticket da meta. O problema é a de maior ganho (`g`), a partir de 1,25.
   - Queda que pode ser acaso não conta (`caiu`). O texto do Comercial e a ordem de "O que fazer" seguem o mesmo `motor()`.
 - Aba Funil (`#funil`, 2026-12-14): só tabelas, do clique no anúncio ao fechamento (pedido do dono: página bem simples).
-  - Fontes: `/api/meta-trafego` (cliques e página carregada), `/api/funil-visitas` (etapas da `/analise` por visitante) e `/api/ac-funil`.
-  - Só campanhas de leads do Meta, de 10/11/2026 até ontem. Cada pessoa conta no dia em que chegou à página.
+  - Fontes: `/api/meta-trafego` (cliques e página carregada), `/api/funil-visitas` (etapas por visitante; a `/` só até 09/11) e `/api/ac-funil`.
+  - Só campanhas de leads do Meta. Cada pessoa conta no dia em que chegou à página. Período: 7 dias, 30 dias, desde 10/11 ou datas livres (de 28/10/2026, quando o site começou a contar etapas, até ontem).
+  - **Métrica base** (`baseF` e `ETF`): a melhor taxa que cada etapa já teve em uma semana cheia (segunda a domingo), contando a `/` antiga e a `/analise`. Reunião feita e fechamento usam o melhor mês, com todos os negócios do ActiveCampaign. É recalculada a cada leitura.
+  - Só vira base quem tem gente mínima (`min`): 5.000 impressões, 100 cliques ou visitas, 10 pessoas no formulário e no WhatsApp, 8 nas reuniões do mês. Taxa acima de 100% não vale.
+  - "Começou o formulário" e "nome e e-mail" (`mud`) só são comparados com a base em períodos a partir de 28/11, porque a contagem mudou.
+  - Vermelho = as 3 etapas mais longe da base, as mesmas de "Onde está o problema". A tabela "Antes e depois" tem datas fixas.
   - Visual próprio, pedido do dono: fundo branco, sem caixas, linhas finas (`body.limpa`, só nesta aba).
   - As datas das mudanças comparadas ficam em `FU`, no `painel.html`: 30/11 (IA no atendimento) e 08/12 (botão do WhatsApp logo após o cadastro).
   - "Começou o formulário" é sobre as visitas do site, que passam um pouco dos cliques do Meta. Até 27/11 também contava o toque no botão que saiu.

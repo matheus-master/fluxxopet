@@ -1,21 +1,23 @@
-// Funil da /analise por visitante, para a aba Funil do /painel. Só contagens e ids de lead: sem dados pessoais.
+// Funil das páginas de captura (`/` antiga e /analise) por visitante, para a aba Funil do /painel. Só contagens e ids de lead: sem dados pessoais.
 // Protegido por JWT (middleware de /api).
 //
 // GET /api/funil-visitas?desde=AAAA-MM-DD → { ok, desde, dias, leads }
 //   dias  [{ d, c, visita, inicio, etapa1, dados, lead, wa }]
 //           cada visitante conta uma vez, no dia (Brasília) em que chegou à página. Assim as etapas são
 //           sempre das mesmas pessoas e uma taxa nunca passa de 100%.
+//           etapa1 = nome e e-mail; o formulário de um passo só da `/` conta ao preencher os dados
+//           a `/` só conta até 09/11, quando os anúncios passaram para a /analise
 //           c = utm_campaign (id da campanha do Meta); wa = tocou no WhatsApp (obrigado ou resultado)
 //   leads [{ d, c, id, ids, wa }]
 //           ids = outros cadastros da mesma pessoa (e-mail ou WhatsApp iguais): o /api/ac-funil liga o
 //           negócio ao primeiro cadastro, então a tela precisa de todos para achar a reunião.
 
 const VIS = `WITH v AS (
-  SELECT f.sid, date(MIN(f.created_at), '-3 hours') AS d,
-         MAX(f.etapa = 'visita') AS visita, MAX(f.etapa = 'inicio') AS inicio, MAX(f.etapa = 'etapa1') AS etapa1,
+  SELECT f.sid, f.pagina AS p, date(MIN(f.created_at), '-3 hours') AS d,
+         MAX(f.etapa = 'visita') AS visita, MAX(f.etapa = 'inicio') AS inicio, MAX(f.etapa IN ('etapa1', 'dados')) AS etapa1,
          MAX(f.etapa = 'dados') AS dados, MAX(f.etapa = 'lead') AS lead,
          MAX(f.etapa IN ('wa_obrigado', 'wa_resultado')) AS wa
-    FROM funil_etapas f WHERE f.pagina = 'analise' GROUP BY f.sid),
+    FROM funil_etapas f WHERE f.pagina = 'analise' OR (f.pagina = 'atual' AND f.created_at < '2026-11-10 03:00:00') GROUP BY f.sid, f.pagina),
  x AS (SELECT v.*, COALESCE(s.utm_campaign, '') AS c FROM v LEFT JOIN sessions s ON s.sid = v.sid WHERE v.d >= ?)`;
 
 export async function onRequestGet({ request, env }) {
@@ -29,7 +31,7 @@ export async function onRequestGet({ request, env }) {
       env.DB.prepare(`${VIS} SELECT x.d, x.c, l.id, x.wa,
         (SELECT group_concat(o.id) FROM leads o WHERE o.id != l.id AND ((l.email != '' AND lower(o.email) = lower(l.email))
           OR (l.whatsapp != '' AND o.whatsapp = l.whatsapp))) AS ids
-        FROM x JOIN leads l ON l.session_id = x.sid AND l.pagina = '/analise' ORDER BY l.id`).bind(desde).all(),
+        FROM x JOIN leads l ON l.session_id = x.sid AND (CASE WHEN l.pagina = '/analise' THEN 'analise' ELSE 'atual' END) = x.p ORDER BY l.id`).bind(desde).all(),
     ]);
     return json({ ok: true, desde, dias: dias.results || [],
       leads: (leads.results || []).map(l => ({ ...l, ids: l.ids ? String(l.ids).split(',').map(Number) : [] })) });
